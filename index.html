@@ -289,7 +289,7 @@
   </header>
 
   <!-- Main Content Area -->
-  <main id="mainContainer" class="flex-1 max-w-7xl w-full mx-auto px-4 py-6 my-3 bg-white/60 border-2 border-slate-300 rounded-2xl shadow-sm transition-all duration-200">
+  <main id="mainContainer" class="flex-1 max-w-7xl w-full mx-auto px-4 py-6 my-3 bg-white/70 border-2 border-slate-300 rounded-2xl shadow-lg transition-all duration-200">
     <!-- Soothing Kodagu Home Hero Banner -->
     <section id="kodaguHomeBanner" class="relative rounded-xl overflow-hidden border border-emerald-900/20 shadow-md mb-6">
       <img
@@ -332,16 +332,25 @@
           </div>
         </div>
       </div>
-      <button
-        id="toggleBannerBtn"
-        type="button"
-        class="hidden absolute top-3 right-3 px-2.5 py-1 text-[11px] font-medium rounded-md bg-slate-900/60 text-white hover:bg-slate-900/80 border border-white/20 transition"
-      >
-        <span id="lblHideBanner">Hide Banner</span>
-      </button>
+      <div class="absolute top-3 right-3 flex items-center gap-1.5">
+        <button
+          id="editSiteTextBtn"
+          type="button"
+          class="hidden px-2.5 py-1 text-[11px] font-medium rounded-md bg-emerald-900/80 text-white hover:bg-emerald-950 border border-white/25 transition"
+        >
+          Edit Banner &amp; Tagline
+        </button>
+        <button
+          id="toggleBannerBtn"
+          type="button"
+          class="hidden px-2.5 py-1 text-[11px] font-medium rounded-md bg-slate-900/60 text-white hover:bg-slate-900/80 border border-white/20 transition"
+        >
+          <span id="lblHideBanner">Hide Banner</span>
+        </button>
+      </div>
     </section>
     <!-- Empty State (shown only when filter/search returns 0 matches) -->
-    <div id="emptyState" class="hidden bg-white border border-slate-200 rounded-xl p-10 text-center max-w-xl mx-auto my-8 shadow-sm">
+    <div id="emptyState" class="hidden bg-white border border-slate-200 rounded-xl p-10 text-center max-w-xl mx-auto my-8">
       <div class="w-12 h-12 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center mx-auto mb-3">
         <i data-lucide="file-search" class="w-6 h-6"></i>
       </div>
@@ -372,14 +381,14 @@
 
       <!-- Left Column: Table of Contents & Directory -->
       <aside class="lg:col-span-2 space-y-4 lg:sticky lg:top-32 order-2 lg:order-1">
-        <div class="bg-white border border-slate-200 rounded-lg p-3.5 shadow-sm">
+        <div class="bg-white border border-slate-200 rounded-lg p-3.5">
           <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500 pb-2 border-b border-slate-200">
             <span id="lblOutlineHeading">Article Outline</span>
           </h2>
           <nav id="tocNav" class="mt-2.5 space-y-1.5 text-sm"></nav>
         </div>
 
-        <div class="bg-white border border-slate-200 rounded-lg p-3.5 shadow-sm">
+        <div class="bg-white border border-slate-200 rounded-lg p-3.5">
           <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500 pb-2 border-b border-slate-200">
             Articles (<span id="dirCount">0</span>)
           </h2>
@@ -388,7 +397,7 @@
       </aside>
 
       <!-- Center Column: Main Article Body -->
-      <article class="lg:col-span-6 bg-white border border-slate-200 rounded-lg p-5 sm:p-7 shadow-sm order-1 lg:order-2">
+      <article class="lg:col-span-6 bg-white border border-slate-200 rounded-lg p-5 sm:p-7 order-1 lg:order-2">
         <!-- Article Header -->
         <div class="border-b border-slate-200 pb-4">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
@@ -498,7 +507,7 @@
 
       <!-- Right Column: Dedicated Photo & Wikipedia Infobox Column -->
       <aside class="lg:col-span-4 space-y-4 order-3">
-        <div class="bg-white border border-slate-300 rounded-lg overflow-hidden shadow-sm">
+        <div class="bg-white border border-slate-300 rounded-lg overflow-hidden">
           <!-- Infobox Header -->
           <div class="bg-slate-100 border-b border-slate-300 px-4 py-2.5 text-center">
             <h2 id="infoName" class="text-base font-bold text-slate-900"></h2>
@@ -557,7 +566,7 @@
 
   <!-- Admin Login Modal -->
   <div id="adminModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-xl border border-slate-200 shadow-xl w-full max-w-md p-5">
+    <div class="bg-white rounded-xl border border-slate-200 shadow-2xl w-full max-w-md p-5">
       <div class="flex items-center justify-between pb-3 border-b border-slate-200">
         <h2 class="text-lg font-semibold text-slate-900 wiki-serif">Admin Access</h2>
         <button id="closeAdminModalBtn" type="button" class="text-slate-400 hover:text-slate-700 p-1">
@@ -585,7 +594,7 @@
 
   <!-- Upload Article File Modal -->
   <div id="uploadModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-xl border border-slate-200 shadow-xl w-full max-w-lg p-5">
+    <div class="bg-white rounded-xl border border-slate-200 shadow-2xl w-full max-w-lg p-5">
       <div class="flex items-center justify-between pb-3 border-b border-slate-200">
         <h2 class="text-lg font-semibold text-slate-900 wiki-serif">Upload Article File</h2>
         <button id="closeUploadModalBtn" type="button" class="text-slate-400 hover:text-slate-700 p-1">
@@ -618,7 +627,7 @@
 
   <!-- Publish / Edit Article Modal -->
   <div id="articleModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-xl border border-slate-200 shadow-xl w-full max-w-2xl max-h-[90vh] flex flex-col">
+    <div class="bg-white rounded-xl border border-slate-200 shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-hidden flex flex-col">
       <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
         <h2 id="modalTitle" class="text-lg font-semibold text-slate-900 wiki-serif">Publish New Athlete Article</h2>
         <button id="closeModalBtn" type="button" class="text-slate-400 hover:text-slate-700 p-1 rounded-md">
@@ -626,7 +635,7 @@
         </button>
       </div>
 
-      <form id="articleForm" class="p-5 overflow-y-auto space-y-4 flex-1">
+      <form id="articleForm" class="p-5 overflow-y-auto min-h-0 space-y-4 flex-1" style="-webkit-overflow-scrolling: touch;">
         <div id="formError" class="hidden p-3 rounded-lg bg-red-50 border border-red-200 text-xs text-red-700 font-medium"></div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -695,9 +704,14 @@
               <input id="fPhotoCaption" type="text" placeholder="e.g., Celebrating championship victory" class="w-full px-3 py-1.5 text-sm bg-white border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" />
             </div>
           </div>
-          <div id="fPhotoPreviewWrap" class="hidden items-center gap-3 pt-1">
-            <img id="fPhotoPreview" src="" alt="Preview" class="w-12 h-14 object-cover rounded border border-slate-300" />
-            <span class="text-xs text-slate-600">Photo ready for article infobox</span>
+          <div id="fPhotoPreviewWrap" class="hidden items-center justify-between gap-3 pt-1">
+            <div class="flex items-center gap-3">
+              <img id="fPhotoPreview" src="" alt="Preview" class="w-12 h-14 object-cover rounded border border-slate-300" />
+              <span class="text-xs text-slate-600">Photo ready for article infobox</span>
+            </div>
+            <button id="removeFormPhotoBtn" type="button" class="px-2.5 py-1 text-xs font-medium text-red-700 bg-red-50 border border-red-200 rounded-md hover:bg-red-100">
+              Remove Photo
+            </button>
           </div>
         </div>
 
@@ -736,7 +750,7 @@
 
   <!-- Delete Confirmation Modal -->
   <div id="deleteModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-xl border border-slate-200 shadow-xl w-full max-w-md p-5">
+    <div class="bg-white rounded-xl border border-slate-200 shadow-2xl w-full max-w-md p-5">
       <h3 class="text-base font-semibold text-slate-900">Delete Athlete Article?</h3>
       <p id="deleteConfirmText" class="text-sm text-slate-600 mt-1.5"></p>
       <div class="mt-5 flex justify-end gap-2">
@@ -762,6 +776,46 @@
   </div>
 
   <!-- Toast Notification -->
+
+  <!-- Edit Banner & Site Tagline Modal (Admin Only) -->
+  <div id="siteTextModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-xl border border-slate-200 shadow-2xl w-full max-w-lg max-h-[90vh] overflow-hidden flex flex-col">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+        <h2 class="text-lg font-semibold text-slate-900 wiki-serif">Edit Banner &amp; Site Tagline</h2>
+        <button id="closeSiteTextModalBtn" type="button" class="text-slate-400 hover:text-slate-700 p-1">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="siteTextForm" class="p-5 overflow-y-auto min-h-0 space-y-4 flex-1">
+        <div>
+          <label for="stBrandSub" class="block text-xs font-semibold text-slate-700 mb-1">Header Tagline (below Kodagu SportsPedia)</label>
+          <input id="stBrandSub" type="text" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        </div>
+        <div>
+          <label for="stKodaguTag" class="block text-xs font-semibold text-slate-700 mb-1">Banner Top Badge</label>
+          <input id="stKodaguTag" type="text" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        </div>
+        <div>
+          <label for="stBannerTitle" class="block text-xs font-semibold text-slate-700 mb-1">Banner Heading</label>
+          <input id="stBannerTitle" type="text" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        </div>
+        <div>
+          <label for="stBannerSub" class="block text-xs font-semibold text-slate-700 mb-1">Banner Description</label>
+          <textarea id="stBannerSub" rows="3" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+        </div>
+        <div class="pt-3 border-t border-slate-200 flex items-center justify-between">
+          <button id="resetSiteTextBtn" type="button" class="text-xs font-medium text-slate-600 hover:text-red-700 underline">
+            Restore Default Text
+          </button>
+          <div class="flex gap-2">
+            <button id="cancelSiteTextModalBtn" type="button" class="px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50">Cancel</button>
+            <button type="submit" class="px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700">Save Changes</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <div id="toast" class="hidden fixed bottom-5 right-5 z-50 bg-slate-900 text-white text-sm px-4 py-2.5 rounded-lg shadow-lg"></div>
 
   <script>
@@ -856,6 +910,7 @@
         // Ignore storage quota/sandbox errors gracefully
       }
     }
+
 
     function showToast(msg) {
       const toast = document.getElementById('toast');
@@ -1095,9 +1150,9 @@
         ? article.gallery
         : [{ url: photoSrc, caption: article.photoCaption || article.name }];
 
-      galleryItems.forEach((g) => {
+      galleryItems.forEach((g, idx) => {
         const card = document.createElement('div');
-        card.className = 'group border border-slate-200 rounded-lg overflow-hidden bg-slate-50 cursor-pointer hover:shadow-md transition';
+        card.className = 'relative group border border-slate-200 rounded-lg overflow-hidden bg-slate-50 cursor-pointer hover:shadow-md transition';
         const imgUrl = g.url || photoSrc;
         card.innerHTML = `
           <div class="aspect-[4/3] overflow-hidden bg-slate-200">
@@ -1105,6 +1160,27 @@
           </div>
           <p class="p-2 text-[11px] text-slate-600 truncate">${escapeHtml(g.caption || article.name)}</p>
         `;
+        if (isAdmin) {
+          const rmBtn = document.createElement('button');
+          rmBtn.type = 'button';
+          rmBtn.title = 'Remove photo';
+          rmBtn.className = 'absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-red-600/90 text-white text-xs font-bold flex items-center justify-center hover:bg-red-700 shadow';
+          rmBtn.textContent = '×';
+          rmBtn.addEventListener('click', (ev) => {
+            ev.stopPropagation();
+            if (Array.isArray(article.gallery) && article.gallery.length > 0) {
+              article.gallery.splice(idx, 1);
+            }
+            if (article.photo === imgUrl) {
+              article.photo = (article.gallery && article.gallery[0]) ? article.gallery[0].url : '';
+            }
+            saveArticles();
+            syncArticleToCloud(article);
+            renderApp();
+            showToast('Photo removed');
+          });
+          card.appendChild(rmBtn);
+        }
         card.addEventListener('click', () => openLightbox(imgUrl, g.caption || article.name));
         galleryGrid.appendChild(card);
       });
@@ -1164,7 +1240,7 @@
     function openLightbox(src, caption) {
       document.getElementById('lightboxImg').src = src;
       document.getElementById('lightboxCaption').textContent = caption || '';
-      lightboxModal.classList.remove('hidden');
+      ((el)=>el&&el.classList.remove("hidden"))(lightboxModal);
     }
 
     // Modal Helpers
@@ -1206,11 +1282,11 @@
         previewWrap.classList.add('hidden');
         previewWrap.classList.remove('flex');
       }
-      articleModal.classList.remove('hidden');
+      ((el)=>el&&el.classList.remove("hidden"))(articleModal);
     }
 
     function closeArticleModal() {
-      articleModal.classList.add('hidden');
+      ((el)=>el&&el.classList.add("hidden"))(articleModal);
       editingId = null;
     }
 
@@ -1297,11 +1373,11 @@
       const active = articles.find((a) => a.id === currentArticleId);
       if (!active) return;
       document.getElementById('deleteConfirmText').textContent = `Are you sure you want to remove "${active.name}" from SportsPedia?`;
-      deleteModal.classList.remove('hidden');
+      ((el)=>el&&el.classList.remove("hidden"))(deleteModal);
     });
 
     document.getElementById('cancelDeleteBtn').addEventListener('click', () => {
-      deleteModal.classList.add('hidden');
+      ((el)=>el&&el.classList.add("hidden"))(deleteModal);
     });
 
     document.getElementById('confirmDeleteBtn').addEventListener('click', () => {
@@ -1313,7 +1389,7 @@
         saveArticles();
         deleteArticleFromCloud(removedId);
         currentArticleId = articles.length ? articles[0].id : null;
-        deleteModal.classList.add('hidden');
+        ((el)=>el&&el.classList.add("hidden"))(deleteModal);
         renderApp();
         showToast(`Deleted ${removedName}`);
       }
@@ -1339,17 +1415,15 @@
       const file = e.target.files?.[0];
       const active = articles.find((a) => a.id === currentArticleId);
       if (!file || !active) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        const dataUrl = String(reader.result || '');
+      compressImageFile(file, (dataUrl) => {
         active.photo = dataUrl;
         active.gallery = active.gallery || [];
         active.gallery.unshift({ url: dataUrl, caption: `${active.name} — Updated portrait` });
         saveArticles();
+        syncArticleToCloud(active);
         renderApp();
         showToast('Infobox photo updated');
-      };
-      reader.readAsDataURL(file);
+      });
       e.target.value = '';
     });
 
@@ -1358,16 +1432,15 @@
       const file = e.target.files?.[0];
       const active = articles.find((a) => a.id === currentArticleId);
       if (!file || !active) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        const dataUrl = String(reader.result || '');
+      compressImageFile(file, (dataUrl) => {
         active.gallery = active.gallery || [];
         active.gallery.push({ url: dataUrl, caption: file.name.replace(/\.[^.]+$/, '') });
+        if (!active.photo) active.photo = dataUrl;
         saveArticles();
+        syncArticleToCloud(active);
         renderApp();
         showToast('Added photo to gallery');
-      };
-      reader.readAsDataURL(file);
+      });
       e.target.value = '';
     });
 
@@ -1474,10 +1547,10 @@
       }
     });
     document.getElementById('closeLightboxBtn').addEventListener('click', () => {
-      lightboxModal.classList.add('hidden');
+      ((el)=>el&&el.classList.add("hidden"))(lightboxModal);
     });
     lightboxModal.addEventListener('click', (e) => {
-      if (e.target === lightboxModal) lightboxModal.classList.add('hidden');
+      if (e.target === lightboxModal) ((el)=>el&&el.classList.add("hidden"))(lightboxModal);
     });
 
 
@@ -1627,6 +1700,7 @@
       document.getElementById('lblKodaguTag').textContent = t.kodaguTag;
       document.getElementById('lblBannerTitle').textContent = t.bannerTitle;
       document.getElementById('lblBannerSub').textContent = t.bannerSub;
+      applyCustomSiteText();
       document.getElementById('lblHideBanner').textContent = t.hideBanner;
       document.getElementById('lblEmptyAdd').textContent = t.emptyAdd;
       document.getElementById('lblOutlineHeading').textContent = t.outline;
@@ -1644,6 +1718,7 @@
       prefs.lang = prefs.lang === 'en' ? 'kn' : 'en';
       savePrefs();
       applyPrefs();
+    applyCustomSiteText();
       renderApp();
       showToast(prefs.lang === 'kn' ? 'ಕನ್ನಡ ಭಾಷೆಗೆ ಬದಲಾಯಿಸಲಾಗಿದೆ' : 'Switched to English');
     });
@@ -1699,6 +1774,8 @@
       document.getElementById('adminUpdatePhotoLabel').classList.toggle('hidden', !isAdmin);
       document.getElementById('adminStatusBadge').classList.toggle('hidden', !isAdmin);
       document.getElementById('toggleBannerBtn').classList.toggle('hidden', !isAdmin);
+      document.getElementById('editSiteTextBtn').classList.toggle('hidden', !isAdmin);
+      if (articles.length > 0) renderApp();
       document.getElementById('adminAuthBtn').textContent = isAdmin ? 'Admin Logout' : 'Admin Login';
     }
 
@@ -1769,7 +1846,7 @@
       document.getElementById('adminConfigNote').textContent = isFirebaseReady
         ? 'Sign in with your Firebase Admin email and password.'
         : 'Preview Mode: Firebase API key is not pasted yet, so any password unlocks local Admin preview here.';
-      adminModal.classList.remove('hidden');
+      ((el)=>el&&el.classList.remove("hidden"))(adminModal);
     });
 
     document.getElementById('closeAdminModalBtn').addEventListener('click', () => adminModal.classList.add('hidden'));
@@ -1786,7 +1863,7 @@
         try {
           await auth.signInWithEmailAndPassword(email, password);
           isAdmin = true;
-          adminModal.classList.add('hidden');
+          ((el)=>el&&el.classList.add("hidden"))(adminModal);
           updateAdminUI();
           showToast('Signed in as Admin');
         } catch (err) {
@@ -1795,7 +1872,7 @@
         }
       } else {
         isAdmin = true;
-        adminModal.classList.add('hidden');
+        ((el)=>el&&el.classList.add("hidden"))(adminModal);
         updateAdminUI();
         showToast('Admin preview unlocked');
       }
@@ -1805,7 +1882,7 @@
     const uploadModal = document.getElementById('uploadModal');
     document.getElementById('uploadArticleBtn').addEventListener('click', () => {
       document.getElementById('uploadFileName').textContent = 'No file selected';
-      uploadModal.classList.remove('hidden');
+      ((el)=>el&&el.classList.remove("hidden"))(uploadModal);
     });
     document.getElementById('closeUploadModalBtn').addEventListener('click', () => uploadModal.classList.add('hidden'));
     document.getElementById('cancelUploadModalBtn').addEventListener('click', () => uploadModal.classList.add('hidden'));
@@ -1912,7 +1989,7 @@
           parsed = parseUploadedTextArticle(text);
         }
 
-        uploadModal.classList.add('hidden');
+        ((el)=>el&&el.classList.add("hidden"))(uploadModal);
         openArticleModal(null);
         document.getElementById('fName').value = parsed.name || '';
         document.getElementById('fSport').value = parsed.sport || '';
@@ -1931,8 +2008,87 @@
       e.target.value = '';
     });
 
+
+    // Remove Photo button inside Publish/Edit form
+    document.getElementById('removeFormPhotoBtn').addEventListener('click', () => {
+      uploadedPhotoDataUrl = '';
+      document.getElementById('fPhotoUrl').value = '';
+      document.getElementById('fPhotoFile').value = '';
+      document.getElementById('fPhotoPreview').src = '';
+      const wrap = document.getElementById('fPhotoPreviewWrap');
+      wrap.classList.add('hidden');
+      wrap.classList.remove('flex');
+      if (editingId) {
+        const target = articles.find((a) => a.id === editingId);
+        if (target) target.photo = '';
+      }
+      showToast('Photo cleared');
+    });
+
+    // Editable Banner & Site Tagline (Admin Only, synced to Firestore settings/site)
+    const SITE_TEXT_KEY = 'kodagu_site_text_v1';
+    let customSiteText = {};
+
+    function loadSiteText() {
+      try {
+        const raw = localStorage.getItem(SITE_TEXT_KEY);
+        if (raw) customSiteText = JSON.parse(raw) || {};
+      } catch (e) {}
+    }
+
+    function applyCustomSiteText() {
+      if (customSiteText.brandSub) document.getElementById('lblBrandSub').textContent = customSiteText.brandSub;
+      if (customSiteText.kodaguTag) document.getElementById('lblKodaguTag').textContent = customSiteText.kodaguTag;
+      if (customSiteText.bannerTitle) document.getElementById('lblBannerTitle').textContent = customSiteText.bannerTitle;
+      if (customSiteText.bannerSub) document.getElementById('lblBannerSub').textContent = customSiteText.bannerSub;
+    }
+
+    const siteTextModal = document.getElementById('siteTextModal');
+    document.getElementById('editSiteTextBtn').addEventListener('click', () => {
+      document.getElementById('stBrandSub').value = document.getElementById('lblBrandSub').textContent.trim();
+      document.getElementById('stKodaguTag').value = document.getElementById('lblKodaguTag').textContent.trim();
+      document.getElementById('stBannerTitle').value = document.getElementById('lblBannerTitle').textContent.trim();
+      document.getElementById('stBannerSub').value = document.getElementById('lblBannerSub').textContent.trim();
+      ((el)=>el&&el.classList.remove("hidden"))(siteTextModal);
+    });
+    document.getElementById('closeSiteTextModalBtn').addEventListener('click', () => ((el)=>el&&el.classList.add("hidden"))(siteTextModal));
+    document.getElementById('cancelSiteTextModalBtn').addEventListener('click', () => ((el)=>el&&el.classList.add("hidden"))(siteTextModal));
+
+    document.getElementById('resetSiteTextBtn').addEventListener('click', async () => {
+      customSiteText = {};
+      try { localStorage.removeItem(SITE_TEXT_KEY); } catch (e) {}
+      applyPrefs();
+      if (isFirebaseReady && db && isAdmin) {
+        try { await db.collection('settings').doc('site').delete(); } catch (e) {}
+      }
+      ((el)=>el&&el.classList.add("hidden"))(siteTextModal);
+      showToast('Restored default banner & tagline');
+    });
+
+    document.getElementById('siteTextForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      customSiteText = {
+        brandSub: document.getElementById('stBrandSub').value.trim(),
+        kodaguTag: document.getElementById('stKodaguTag').value.trim(),
+        bannerTitle: document.getElementById('stBannerTitle').value.trim(),
+        bannerSub: document.getElementById('stBannerSub').value.trim()
+      };
+      try { localStorage.setItem(SITE_TEXT_KEY, JSON.stringify(customSiteText)); } catch (err) {}
+      applyCustomSiteText();
+      if (isFirebaseReady && db && isAdmin) {
+        try {
+          await db.collection('settings').doc('site').set(customSiteText);
+        } catch (err) {
+          showToast('Cloud save error: ' + (err.message || 'Check Firestore rules for settings'));
+        }
+      }
+      ((el)=>el&&el.classList.add("hidden"))(siteTextModal);
+      showToast('Banner & tagline updated');
+    });
+
     // Init
     initFirebase();
+    loadSiteText();
     loadPrefs();
     applyPrefs();
     loadArticles();
@@ -1944,6 +2100,12 @@
       auth.onAuthStateChanged((user) => {
         isAdmin = !!user;
         updateAdminUI();
+      });
+      db.collection('settings').doc('site').onSnapshot((docSnap) => {
+        if (docSnap.exists) {
+          customSiteText = docSnap.data() || {};
+          applyCustomSiteText();
+        }
       });
       db.collection('articles').orderBy('name').onSnapshot((snap) => {
         articles = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
