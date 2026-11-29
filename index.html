@@ -655,6 +655,16 @@
 
       <form id="articleForm" class="p-5 overflow-y-auto min-h-0 space-y-4 flex-1" style="-webkit-overflow-scrolling: touch;">
         <div id="formError" class="hidden p-3 rounded-lg bg-red-50 border border-red-200 text-xs text-red-700 font-medium"></div>
+        <!-- Language Tabs inside Publish/Edit Form -->
+        <div class="flex items-center gap-2 border-b border-slate-200 pb-2">
+          <button id="tabEnBtn" type="button" class="px-3 py-1.5 text-xs font-semibold rounded-md bg-blue-600 text-white transition">
+            English (Primary)
+          </button>
+          <button id="tabKnBtn" type="button" class="px-3 py-1.5 text-xs font-semibold rounded-md bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+            ಕನ್ನಡ (Optional Translation)
+          </button>
+        </div>
+        <div id="formPanelEn" class="space-y-4">
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
@@ -754,6 +764,55 @@
           </div>
         </div>
 
+        </div>
+        <!-- Kannada Translation Fields -->
+        <div id="formPanelKn" class="hidden space-y-4">
+          <p class="text-xs text-slate-600 bg-amber-50 border border-amber-200 rounded-lg p-2.5">
+            Fill in the Kannada version below so visitors see your exact grammar-checked text instantly when switching to <strong>ಕನ್ನಡ</strong>. Leave blank to auto-translate instead.
+          </p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="fNameKn" class="block text-xs font-semibold text-slate-700 mb-1">ಕ್ರೀಡಾಪಟುವಿನ ಹೆಸರು (Name in Kannada)</label>
+              <input id="fNameKn" type="text" placeholder="ಉದಾ: ಪಿ. ವಿ. ಸಿಂಧು" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            </div>
+            <div>
+              <label for="fSportKn" class="block text-xs font-semibold text-slate-700 mb-1">ಕ್ರೀಡೆ (Sport in Kannada)</label>
+              <input id="fSportKn" type="text" placeholder="ಉದಾ: ಬ್ಯಾಡ್ಮಿಂಟನ್, ಹಾಕಿ" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="fNationalityKn" class="block text-xs font-semibold text-slate-700 mb-1">ರಾಷ್ಟ್ರೀಯತೆ (Nationality in Kannada)</label>
+              <input id="fNationalityKn" type="text" placeholder="ಉದಾ: ಭಾರತೀಯ" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            </div>
+            <div>
+              <label for="fBornKn" class="block text-xs font-semibold text-slate-700 mb-1">ಜನನ (Born in Kannada)</label>
+              <input id="fBornKn" type="text" placeholder="ಉದಾ: 5 ಜುಲೈ 1995, ಕೊಡಗು" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            </div>
+          </div>
+          <div>
+            <label for="fTeamsKn" class="block text-xs font-semibold text-slate-700 mb-1">ತಂಡಗಳು / ವಿಭಾಗ (Teams / Role in Kannada)</label>
+            <input id="fTeamsKn" type="text" placeholder="ಉದಾ: ಭಾರತ ರಾಷ್ಟ್ರೀಯ ತಂಡ" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          </div>
+          <div>
+            <label for="fSummaryKn" class="block text-xs font-semibold text-slate-700 mb-1">ಸಾರಾಂಶ (Lead Summary in Kannada)</label>
+            <textarea id="fSummaryKn" rows="3" placeholder="ಕ್ರೀಡಾಪಟುವಿನ ಸಂಕ್ಷಿಪ್ತ ಪರಿಚಯ..." class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+          </div>
+          <div>
+            <label for="fBioKn" class="block text-xs font-semibold text-slate-700 mb-1">ವೃತ್ತಿಜೀವನ ಮತ್ತು ಜೀವನಚರಿತ್ರೆ (Biography in Kannada)</label>
+            <textarea id="fBioKn" rows="4" placeholder="ಬಾಲ್ಯ, ವೃತ್ತಿಜೀವನದ ಪ್ರಮುಖ ಘಟ್ಟಗಳು..." class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="fAchievementsKn" class="block text-xs font-semibold text-slate-700 mb-1">ಪ್ರಮುಖ ಸಾಧನೆಗಳು (Achievements, 1 per line)</label>
+              <textarea id="fAchievementsKn" rows="3" placeholder="ಒಲಿಂಪಿಕ್ ಪದಕ..." class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+            </div>
+            <div>
+              <label for="fStatsKn" class="block text-xs font-semibold text-slate-700 mb-1">ಅಂಕಿಅಂಶಗಳು (Metric: Value, 1 per line)</label>
+              <textarea id="fStatsKn" rows="3" placeholder="ಪಂದ್ಯಗಳು: 120" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+            </div>
+          </div>
+        </div>
         <div class="pt-3 border-t border-slate-200 flex items-center justify-end gap-2">
           <button id="cancelModalBtn" type="button" class="px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50">
             Cancel
@@ -1026,7 +1085,9 @@
       filtered.forEach((a) => {
         const opt = document.createElement('option');
         opt.value = a.id;
-        opt.textContent = `${a.name} — ${a.sport}`;
+        const dispName = (prefs.lang === 'kn' && a.kn && a.kn.name) ? a.kn.name : a.name;
+        const dispSport = (prefs.lang === 'kn' && a.kn && a.kn.sport) ? a.kn.sport : a.sport;
+        opt.textContent = `${dispName} — ${dispSport}`;
         articleSelect.appendChild(opt);
       });
       if (filtered.some((a) => a.id === currentArticleId)) {
@@ -1066,7 +1127,9 @@
             ? 'bg-blue-50 text-blue-700 font-semibold'
             : 'text-slate-700 hover:bg-slate-100'
         }`;
-        btn.innerHTML = `<span class="truncate">${escapeHtml(a.name)}</span><span class="text-[10px] text-slate-400 shrink-0">${escapeHtml(a.sport)}</span>`;
+        const dName = (prefs.lang === 'kn' && a.kn && a.kn.name) ? a.kn.name : a.name;
+        const dSport = (prefs.lang === 'kn' && a.kn && a.kn.sport) ? a.kn.sport : a.sport;
+        btn.innerHTML = `<span class="truncate">${escapeHtml(dName)}</span><span class="text-[10px] text-slate-400 shrink-0">${escapeHtml(dSport)}</span>`;
         btn.addEventListener('click', () => {
           currentArticleId = a.id;
           renderApp();
@@ -1302,8 +1365,25 @@
     }
 
     // Modal Helpers
+
+    // Form Language Tabs (English | Kannada)
+    function switchFormLangTab(tab) {
+      const isEn = tab === 'en';
+      document.getElementById('formPanelEn').classList.toggle('hidden', !isEn);
+      document.getElementById('formPanelKn').classList.toggle('hidden', isEn);
+      document.getElementById('tabEnBtn').className = isEn
+        ? 'px-3 py-1.5 text-xs font-semibold rounded-md bg-blue-600 text-white transition'
+        : 'px-3 py-1.5 text-xs font-semibold rounded-md bg-slate-100 text-slate-700 hover:bg-slate-200 transition';
+      document.getElementById('tabKnBtn').className = !isEn
+        ? 'px-3 py-1.5 text-xs font-semibold rounded-md bg-blue-600 text-white transition'
+        : 'px-3 py-1.5 text-xs font-semibold rounded-md bg-slate-100 text-slate-700 hover:bg-slate-200 transition';
+    }
+    document.getElementById('tabEnBtn').addEventListener('click', () => switchFormLangTab('en'));
+    document.getElementById('tabKnBtn').addEventListener('click', () => switchFormLangTab('kn'));
+
     function openArticleModal(articleToEdit = null) {
       formError.classList.add('hidden');
+      switchFormLangTab('en');
       uploadedPhotoDataUrl = '';
       const previewWrap = document.getElementById('fPhotoPreviewWrap');
       const previewImg = document.getElementById('fPhotoPreview');
@@ -1324,6 +1404,16 @@
         document.getElementById('fBio').value = Array.isArray(articleToEdit.biography) ? articleToEdit.biography.join('\n\n') : (articleToEdit.biography || '');
         document.getElementById('fAchievements').value = (articleToEdit.achievements || []).join('\n');
         document.getElementById('fStats').value = (articleToEdit.stats || []).map((s) => `${s.label}: ${s.value}`).join('\n');
+        const kn = articleToEdit.kn || {};
+        document.getElementById('fNameKn').value = kn.name || '';
+        document.getElementById('fSportKn').value = kn.sport || '';
+        document.getElementById('fNationalityKn').value = kn.nationality || '';
+        document.getElementById('fBornKn').value = kn.born || '';
+        document.getElementById('fTeamsKn').value = kn.teams || '';
+        document.getElementById('fSummaryKn').value = kn.summary || '';
+        document.getElementById('fBioKn').value = Array.isArray(kn.biography) ? kn.biography.join('\n\n') : (kn.biography || '');
+        document.getElementById('fAchievementsKn').value = (kn.achievements || []).join('\n');
+        document.getElementById('fStatsKn').value = (kn.stats || []).map((s) => `${s.label}: ${s.value}`).join('\n');
         if (articleToEdit.photo) {
           uploadedPhotoDataUrl = articleToEdit.photo;
           previewImg.src = articleToEdit.photo;
@@ -1533,6 +1623,27 @@
         })
         .filter((item) => item && item.label && item.value);
 
+      const knName = document.getElementById('fNameKn').value.trim();
+      const knSport = document.getElementById('fSportKn').value.trim();
+      const knNationality = document.getElementById('fNationalityKn').value.trim();
+      const knBorn = document.getElementById('fBornKn').value.trim();
+      const knTeams = document.getElementById('fTeamsKn').value.trim();
+      const knSummary = document.getElementById('fSummaryKn').value.trim();
+      const knBioRaw = document.getElementById('fBioKn').value.trim();
+      const knAch = document.getElementById('fAchievementsKn').value.split(/\n+/).map((s) => s.trim()).filter(Boolean);
+      const knStats = document.getElementById('fStatsKn').value.split(/\n+/).map((line) => {
+        const idx = line.indexOf(':');
+        if (idx === -1) return null;
+        return { label: line.slice(0, idx).trim(), value: line.slice(idx + 1).trim() };
+      }).filter((item) => item && item.label && item.value);
+      const knData = (knName || knSport || knSummary || knBioRaw || knAch.length || knStats.length)
+        ? {
+            name: knName, sport: knSport, nationality: knNationality, born: knBorn, teams: knTeams,
+            summary: knSummary, biography: knBioRaw ? knBioRaw.split(/\n+/).map((s) => s.trim()).filter(Boolean) : [],
+            achievements: knAch, stats: knStats
+          }
+        : null;
+
       const nowLabel = new Date().toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
 
       if (editingId) {
@@ -1551,6 +1662,7 @@
           target.biography = bioRaw.split(/\n+/).map((s) => s.trim()).filter(Boolean);
           target.achievements = achievements;
           target.stats = stats;
+          target.kn = knData;
           target.updatedAt = nowLabel;
           if (finalPhoto && (!target.gallery || !target.gallery.some((g) => g.url === finalPhoto))) {
             target.gallery = target.gallery || [];
@@ -1579,6 +1691,7 @@
           biography: bioRaw.split(/\n+/).map((s) => s.trim()).filter(Boolean),
           achievements,
           stats,
+          kn: knData,
           bookmarked: false,
           updatedAt: nowLabel
         };
@@ -1970,7 +2083,14 @@
         '',
         'Stats:',
         "Highest World Ranking: No. 10 (Women's Doubles)",
-        'Olympic Appearances: 2012, 2016, 2024'
+        'Olympic Appearances: 2012, 2016, 2024',
+        '',
+        '[KANNADA]',
+        'Name: ಅಶ್ವಿನಿ ಪೊನ್ನಪ್ಪ',
+        'Sport: ಬ್ಯಾಡ್ಮಿಂಟನ್',
+        'Nationality: ಭಾರತೀಯ',
+        'Summary:',
+        'ಅಶ್ವಿನಿ ಪೊನ್ನಪ್ಪ ಕೊಡಗು ಮೂಲದ ಪ್ರಸಿದ್ಧ ಭಾರತೀಯ ಬ್ಯಾಡ್ಮಿಂಟನ್ ಆಟಗಾರ್ತಿ.'
       ].join('\n');
       const blob = new Blob([sample], { type: 'text/plain' });
       const url = URL.createObjectURL(blob);
@@ -1984,48 +2104,63 @@
     });
 
     function parseUploadedTextArticle(rawText) {
-      const data = {
-        name: '', sport: '', nationality: 'Indian', born: '', height: '',
+      const makeEmpty = () => ({
+        name: '', sport: '', nationality: '', born: '', height: '',
         teams: '', author: '', summary: '', biography: [], achievements: [], stats: []
-      };
+      });
+      const data = makeEmpty();
+      data.nationality = 'Indian';
+      const kn = makeEmpty();
+      let target = data;
       let currentSection = null;
       const lines = rawText.replace(/\r\n/g, '\n').split('\n');
 
       for (const rawLine of lines) {
         const line = rawLine.trim();
         if (!line) continue;
+        if (/^\[KANNADA\]$/i.test(line)) {
+          target = kn;
+          currentSection = null;
+          continue;
+        }
+        if (/^\[ENGLISH\]$/i.test(line)) {
+          target = data;
+          currentSection = null;
+          continue;
+        }
 
         const keyMatch = line.match(/^(Name|Athlete|Sport|Nationality|Born|Height|Teams|Discipline|Author|Summary|Biography|Career|Achievements|Honors|Stats|Statistics)\s*:\s*(.*)$/i);
         if (keyMatch) {
           const key = keyMatch[1].toLowerCase();
           const val = keyMatch[2].trim();
-          if (key === 'name' || key === 'athlete') { data.name = val; currentSection = null; }
-          else if (key === 'sport') { data.sport = val; currentSection = null; }
-          else if (key === 'nationality') { data.nationality = val; currentSection = null; }
-          else if (key === 'born') { data.born = val; currentSection = null; }
-          else if (key === 'height') { data.height = val; currentSection = null; }
-          else if (key === 'teams' || key === 'discipline') { data.teams = val; currentSection = null; }
-          else if (key === 'author') { data.author = val; currentSection = null; }
-          else if (key === 'summary') { currentSection = 'summary'; if (val) data.summary = val; }
-          else if (key === 'biography' || key === 'career') { currentSection = 'biography'; if (val) data.biography.push(val); }
-          else if (key === 'achievements' || key === 'honors') { currentSection = 'achievements'; if (val) data.achievements.push(val.replace(/^[-*]\s*/, '')); }
+          if (key === 'name' || key === 'athlete') { target.name = val; currentSection = null; }
+          else if (key === 'sport') { target.sport = val; currentSection = null; }
+          else if (key === 'nationality') { target.nationality = val; currentSection = null; }
+          else if (key === 'born') { target.born = val; currentSection = null; }
+          else if (key === 'height') { target.height = val; currentSection = null; }
+          else if (key === 'teams' || key === 'discipline') { target.teams = val; currentSection = null; }
+          else if (key === 'author') { target.author = val; currentSection = null; }
+          else if (key === 'summary') { currentSection = 'summary'; if (val) target.summary = val; }
+          else if (key === 'biography' || key === 'career') { currentSection = 'biography'; if (val) target.biography.push(val); }
+          else if (key === 'achievements' || key === 'honors') { currentSection = 'achievements'; if (val) target.achievements.push(val.replace(/^[-*]\s*/, '')); }
           else if (key === 'stats' || key === 'statistics') { currentSection = 'stats'; }
           continue;
         }
 
         if (currentSection === 'summary') {
-          data.summary = (data.summary ? data.summary + ' ' : '') + line;
+          target.summary = (target.summary ? target.summary + ' ' : '') + line;
         } else if (currentSection === 'biography') {
-          data.biography.push(line);
+          target.biography.push(line);
         } else if (currentSection === 'achievements') {
-          data.achievements.push(line.replace(/^[-*•]\s*/, ''));
+          target.achievements.push(line.replace(/^[-*•]\s*/, ''));
         } else if (currentSection === 'stats') {
           const colonIdx = line.indexOf(':');
           if (colonIdx !== -1) {
-            data.stats.push({ label: line.slice(0, colonIdx).trim(), value: line.slice(colonIdx + 1).trim() });
+            target.stats.push({ label: line.slice(0, colonIdx).trim(), value: line.slice(colonIdx + 1).trim() });
           }
         }
       }
+      data.kn = (kn.name || kn.summary || kn.biography.length) ? kn : null;
       return data;
     }
 
@@ -2062,6 +2197,16 @@
         document.getElementById('fBio').value = Array.isArray(parsed.biography) ? parsed.biography.join('\n\n') : (parsed.biography || '');
         document.getElementById('fAchievements').value = (parsed.achievements || []).join('\n');
         document.getElementById('fStats').value = (parsed.stats || []).map((s) => `${s.label}: ${s.value}`).join('\n');
+        const pkn = parsed.kn || {};
+        document.getElementById('fNameKn').value = pkn.name || '';
+        document.getElementById('fSportKn').value = pkn.sport || '';
+        document.getElementById('fNationalityKn').value = pkn.nationality || '';
+        document.getElementById('fBornKn').value = pkn.born || '';
+        document.getElementById('fTeamsKn').value = pkn.teams || '';
+        document.getElementById('fSummaryKn').value = pkn.summary || '';
+        document.getElementById('fBioKn').value = Array.isArray(pkn.biography) ? pkn.biography.join('\n\n') : (pkn.biography || '');
+        document.getElementById('fAchievementsKn').value = (pkn.achievements || []).join('\n');
+        document.getElementById('fStatsKn').value = (pkn.stats || []).map((s) => `${s.label}: ${s.value}`).join('\n');
         showToast('File details sorted — review & click Save Article');
       };
       reader.readAsText(file);
@@ -2199,6 +2344,21 @@
     }
 
     async function getLocalizedArticle(article, targetLang) {
+      if (targetLang === 'kn' && article.kn && (article.kn.name || article.kn.summary)) {
+        const k = article.kn;
+        return {
+          ...article,
+          name: k.name || article.name,
+          sport: k.sport || article.sport,
+          nationality: k.nationality || article.nationality,
+          born: k.born || article.born,
+          teams: k.teams || article.teams,
+          summary: k.summary || article.summary,
+          biography: (k.biography && k.biography.length) ? k.biography : article.biography,
+          achievements: (k.achievements && k.achievements.length) ? k.achievements : article.achievements,
+          stats: (k.stats && k.stats.length) ? k.stats : article.stats
+        };
+      }
       const sampleText = `${article.name || ''} ${article.summary || ''}`;
       const sourceLang = isKannadaText(sampleText) ? 'kn' : 'en';
       if (sourceLang === targetLang) return article;
