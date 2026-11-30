@@ -28,7 +28,8 @@
   <meta name="twitter:title" content="Kodagu SportsPedia — Sports Biography Encyclopedia" />
   <meta name="twitter:description" content="Explore biographies, achievements, career statistics, and photo galleries of sportspersons from Kodagu." />
   <meta name="twitter:image" content="https://kodagu-sportspedia.web.app/preview.jpg" />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='46' fill='%23ecfdf5' stroke='%23065f46' stroke-width='4'/%3E%3Cpath d='M14 66 Q32 42 50 56 Q68 38 86 64 L86 74 L14 74 Z' fill='%23059669' opacity='0.85'/%3E%3Cpath d='M18 70 Q40 50 58 64 Q74 52 84 68 L84 76 L18 76 Z' fill='%23047857'/%3E%3Cpath d='M22 79 Q36 75 50 79 T78 79' fill='none' stroke='%230284c7' stroke-width='3' stroke-linecap='round'/%3E%3Ccircle cx='50' cy='28' r='9' fill='%23d97706'/%3E%3Cline x1='34' y1='54' x2='66' y2='30' stroke='%2378350f' stroke-width='3' stroke-linecap='round'/%3E%3Cline x1='66' y1='54' x2='34' y2='30' stroke='%2378350f' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/favicon.png" />
+  <link rel="apple-touch-icon" href="/favicon.png" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
@@ -139,7 +140,7 @@
   <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
     <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
       <!-- Brand -->
-      <div class="flex items-center gap-3">
+      <div id="brandHomeLink" role="button" tabindex="0" class="flex items-center gap-3 cursor-pointer hover:opacity-90 transition" title="Go to Home Page">
         <div class="w-11 h-11 rounded-full bg-white border-2 border-amber-400 shadow-sm flex items-center justify-center shrink-0 p-0.5" title="Kodagu SportsPedia Logo">
           <svg viewBox="0 0 100 100" class="w-full h-full" xmlns="http://www.w3.org/2000/svg" aria-label="Kodagu SportsPedia Emblem">
             <circle cx="50" cy="50" r="46" fill="#ecfdf5" stroke="#065f46" stroke-width="3"/>
@@ -369,6 +370,21 @@
         </button>
       </div>
     </section>
+    <!-- Home Page Directory View (Default on Load) -->
+    <section id="homePageView" class="space-y-6">
+      <div class="bg-white border border-slate-200 rounded-xl p-4 sm:p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h2 id="lblHomeDirTitle" class="text-lg sm:text-xl font-semibold text-slate-900 wiki-serif">
+            Explore Kodagu Sportspersons
+          </h2>
+          <p id="lblHomeStats" class="text-xs sm:text-sm text-slate-600 mt-0.5"></p>
+        </div>
+        <div id="homeSportPills" class="flex flex-wrap items-center gap-2"></div>
+      </div>
+
+      <div id="homeAthletesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5"></div>
+    </section>
+
     <!-- Empty State (shown only when filter/search returns 0 matches) -->
     <div id="emptyState" class="hidden bg-white border border-slate-200 rounded-xl p-10 text-center max-w-xl mx-auto my-8">
       <div class="w-12 h-12 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center mx-auto mb-3">
@@ -422,6 +438,10 @@
         <div class="border-b border-slate-200 pb-4">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
             <div class="flex items-center gap-2">
+              <button id="backToHomeBtn" type="button" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100 transition">
+                <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+                <span id="lblBackHome">Home</span>
+              </button>
               <span id="artSportBadge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200"></span>
               <span id="artUpdated" class="text-xs text-slate-500"></span>
             </div>
@@ -970,6 +990,7 @@
     // State
     let articles = [];
     let currentArticleId = null;
+    let activeViewMode = 'home'; // 'home' or 'article'
     let editingId = null;
     let uploadedPhotoDataUrl = '';
     let showSavedOnly = false;
@@ -1086,6 +1107,12 @@
         return;
       }
       articleSelect.disabled = false;
+      if (activeViewMode === 'home') {
+        const ph = document.createElement('option');
+        ph.value = '';
+        ph.textContent = prefs.lang === 'kn' ? 'ಕ್ರೀಡಾಪಟುವಿನ ಲೇಖನವನ್ನು ಆಯ್ಕೆಮಾಡಿ...' : 'Select an athlete article...';
+        articleSelect.appendChild(ph);
+      }
       filtered.forEach((a) => {
         const opt = document.createElement('option');
         opt.value = a.id;
@@ -1094,7 +1121,9 @@
         opt.textContent = `${dispName} — ${dispSport}`;
         articleSelect.appendChild(opt);
       });
-      if (filtered.some((a) => a.id === currentArticleId)) {
+      if (activeViewMode === 'home') {
+        articleSelect.value = '';
+      } else if (filtered.some((a) => a.id === currentArticleId)) {
         articleSelect.value = currentArticleId;
       } else {
         currentArticleId = filtered[0].id;
@@ -1136,6 +1165,7 @@
         btn.innerHTML = `<span class="truncate">${escapeHtml(dName)}</span><span class="text-[10px] text-slate-400 shrink-0">${escapeHtml(dSport)}</span>`;
         btn.addEventListener('click', () => {
           currentArticleId = a.id;
+          activeViewMode = 'article';
           renderApp();
         });
         li.appendChild(btn);
@@ -1305,6 +1335,76 @@
       });
     }
 
+    function renderHomePage(filtered) {
+      const isKn = prefs.lang === 'kn';
+      document.getElementById('lblHomeDirTitle').textContent = isKn
+        ? 'ಕೊಡಗಿನ ಕ್ರೀಡಾಪಟುಗಳನ್ನು ನೋಡಿ'
+        : 'Explore Kodagu Sportspersons';
+      const sportsSet = Array.from(new Set(articles.map((a) => a.sport).filter(Boolean))).sort();
+      document.getElementById('lblHomeStats').textContent = isKn
+        ? `ಒಟ್ಟು ${articles.length} ಕ್ರೀಡಾಪಟುಗಳು • ${sportsSet.length} ಕ್ರೀಡೆಗಳು`
+        : `${articles.length} Sportsperson${articles.length === 1 ? '' : 's'} • ${sportsSet.length} Sport${sportsSet.length === 1 ? '' : 's'} Archived`;
+
+      // Browse by Sport Pills
+      const pillsEl = document.getElementById('homeSportPills');
+      pillsEl.innerHTML = '';
+      const currentSport = sportFilter.value || 'ALL';
+      const makePill = (label, val) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        const active = currentSport === val;
+        btn.className = `px-3 py-1.5 rounded-full text-xs font-semibold transition border ${
+          active
+            ? 'bg-emerald-700 text-white border-emerald-700 shadow-xs'
+            : 'bg-slate-50 text-slate-700 border-slate-300 hover:bg-slate-100'
+        }`;
+        btn.textContent = label;
+        btn.addEventListener('click', () => {
+          sportFilter.value = val;
+          renderApp();
+        });
+        return btn;
+      };
+      pillsEl.appendChild(makePill(isKn ? `ಎಲ್ಲಾ (${articles.length})` : `All (${articles.length})`, 'ALL'));
+      sportsSet.forEach((s) => {
+        const cnt = articles.filter((a) => a.sport === s).length;
+        pillsEl.appendChild(makePill(`${s} (${cnt})`, s));
+      });
+
+      // Athletes Directory Cards
+      const grid = document.getElementById('homeAthletesGrid');
+      grid.innerHTML = '';
+      filtered.forEach((a) => {
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = 'text-left bg-white border border-slate-200 rounded-xl overflow-hidden shadow-sm hover:shadow-md hover:border-emerald-400 transition flex flex-col group';
+        const photoSrc = a.photo || makeFallbackAvatar(a.name, a.sport);
+        const dispName = (isKn && a.kn && a.kn.name) ? a.kn.name : a.name;
+        const dispSport = (isKn && a.kn && a.kn.sport) ? a.kn.sport : a.sport;
+        const dispSummary = (isKn && a.kn && a.kn.summary) ? a.kn.summary : a.summary;
+
+        card.innerHTML = `
+          <div class="aspect-[4/3] w-full bg-slate-100 overflow-hidden border-b border-slate-200">
+            <img src="${escapeHtml(photoSrc)}" alt="${escapeHtml(dispName)}" class="w-full h-full object-cover object-top group-hover:scale-105 transition duration-300" />
+          </div>
+          <div class="p-4 flex-1 flex flex-col">
+            <span class="inline-block self-start px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200 mb-2">${escapeHtml(dispSport)}</span>
+            <h3 class="text-base font-bold text-slate-900 wiki-serif group-hover:text-blue-700 transition">${escapeHtml(dispName)}</h3>
+            <p class="text-xs text-slate-600 mt-1.5 line-clamp-3 leading-relaxed">${escapeHtml(dispSummary || '')}</p>
+          </div>
+        `;
+        const img = card.querySelector('img');
+        img.onerror = () => { img.src = makeFallbackAvatar(a.name, a.sport); };
+        card.addEventListener('click', () => {
+          currentArticleId = a.id;
+          activeViewMode = 'article';
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          renderApp();
+        });
+        grid.appendChild(card);
+      });
+    }
+
     renderApp._token = 0;
     function renderApp() {
       const savedTotal = articles.filter((a) => a.bookmarked).length;
@@ -1324,7 +1424,10 @@
 
       matchCountLabel.textContent = `${filtered.length} of ${articles.length} articles`;
 
+      const homePageView = document.getElementById('homePageView');
+
       if (filtered.length === 0) {
+        homePageView.classList.add('hidden');
         const titleEl = emptyState.querySelector('h2');
         const descEl = emptyState.querySelector('p');
         const resetFilterBtn = document.getElementById('emptyResetFilterBtn');
@@ -1345,6 +1448,16 @@
       }
 
       emptyState.classList.add('hidden');
+
+      if (activeViewMode === 'home') {
+        articleWorkspace.classList.add('hidden');
+        homePageView.classList.remove('hidden');
+        renderHomePage(filtered);
+        if (window.lucide) window.lucide.createIcons();
+        return;
+      }
+
+      homePageView.classList.add('hidden');
       articleWorkspace.classList.remove('hidden');
 
       const active = filtered.find((a) => a.id === currentArticleId) || filtered[0];
@@ -1459,6 +1572,7 @@
     articleSelect.addEventListener('change', () => {
       if (articleSelect.value) {
         currentArticleId = articleSelect.value;
+        activeViewMode = 'article';
         renderApp();
       }
     });
@@ -1472,12 +1586,15 @@
       renderApp();
     });
 
-    document.getElementById('homeBtn').addEventListener('click', () => {
-      const banner = document.getElementById('kodaguHomeBanner');
-      banner.classList.remove('hidden');
+    function goHome() {
+      activeViewMode = 'home';
+      document.getElementById('kodaguHomeBanner').classList.remove('hidden');
       window.scrollTo({ top: 0, behavior: 'smooth' });
-      showToast('Returned to Kodagu Home');
-    });
+      renderApp();
+    }
+    document.getElementById('homeBtn').addEventListener('click', goHome);
+    document.getElementById('brandHomeLink').addEventListener('click', goHome);
+    document.getElementById('backToHomeBtn').addEventListener('click', goHome);
 
     document.getElementById('toggleBannerBtn').addEventListener('click', () => {
       document.getElementById('kodaguHomeBanner').classList.add('hidden');
@@ -1492,6 +1609,7 @@
       searchInput.value = '';
       showSavedOnly = false;
       currentArticleId = pick.id;
+      activeViewMode = 'article';
       renderApp();
       showToast(`Opened ${pick.name}`);
     });
@@ -1711,6 +1829,7 @@
         searchInput.value = '';
         showSavedOnly = false;
         currentArticleId = newId;
+        activeViewMode = 'article';
         showToast(`Published ${name}`);
       }
 
@@ -1871,6 +1990,7 @@
       document.getElementById('lblBrandSub').textContent = t.brandSub;
       document.getElementById('searchInput').placeholder = t.searchPlaceholder;
       document.getElementById('lblHomeBtn').textContent = t.home;
+      document.getElementById('lblBackHome').textContent = t.home;
       document.getElementById('lblRandomBtn').textContent = t.random;
       document.getElementById('lblSavedBtn').textContent = t.saved;
       document.getElementById('lblPublishBtn').textContent = t.publish;
