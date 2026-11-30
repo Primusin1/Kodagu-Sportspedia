@@ -8,6 +8,18 @@
   <meta property="og:title" content="Kodagu SportsPedia — Sports Biography Encyclopedia" />
   <meta property="og:description" content="Explore biographies, achievements, career statistics, and photo galleries of sportspersons from Kodagu (Coorg)." />
   <meta property="og:type" content="website" />
+  <link rel="canonical" href="https://kodagu-sportspedia.web.app/" />
+  <meta name="application-name" content="Kodagu SportsPedia" />
+  <meta property="og:site_name" content="Kodagu SportsPedia" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "name": "Kodagu SportsPedia",
+    "alternateName": ["Kodagu Sportspedia", "ಕೊಡಗು ಸ್ಪೋರ್ಟ್ಸ್‌ಪೀಡಿಯಾ"],
+    "url": "https://kodagu-sportspedia.web.app/"
+  }
+  </script>
   <meta property="og:url" content="https://kodagu-sportspedia.web.app/" />
   <meta property="og:image" content="https://kodagu-sportspedia.web.app/preview.jpg" />
   <meta property="og:image:width" content="1200" />
@@ -525,7 +537,6 @@
           <!-- Infobox Header -->
           <div class="bg-slate-100 border-b border-slate-300 px-4 py-2.5 text-center">
             <h2 id="infoName" class="text-base font-bold text-slate-900"></h2>
-            <p id="infoRole" class="text-xs text-slate-600 mt-0.5"></p>
           </div>
 
           <!-- Dedicated Photo Slot -->
@@ -538,7 +549,6 @@
                 class="w-full h-auto max-h-[340px] object-cover cursor-pointer"
               />
             </div>
-            <p id="infoCaption" class="text-xs text-slate-600 mt-2 italic"></p>
             <div id="adminInfoboxPhotoActions" class="hidden mt-2.5 flex-wrap justify-center gap-1.5">
               <label id="adminUpdatePhotoLabel" class="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium text-slate-700 bg-white border border-slate-300 rounded-md hover:bg-slate-100 cursor-pointer transition">
                 <i data-lucide="camera" class="w-3.5 h-3.5"></i>
@@ -686,11 +696,8 @@
           </div>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div>
-            <label for="fNationality" class="block text-xs font-semibold text-slate-700 mb-1">Nationality *</label>
-            <input id="fNationality" type="text" required placeholder="e.g., Indian" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
-          </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+
           <div>
             <label for="fBorn" class="block text-xs font-semibold text-slate-700 mb-1">Born (Date &amp; Place)</label>
             <input id="fBorn" type="text" placeholder="e.g., 5 July 1995, Hyderabad" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
@@ -781,10 +788,7 @@
             </div>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label for="fNationalityKn" class="block text-xs font-semibold text-slate-700 mb-1">ರಾಷ್ಟ್ರೀಯತೆ (Nationality in Kannada)</label>
-              <input id="fNationalityKn" type="text" placeholder="ಉದಾ: ಭಾರತೀಯ" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
-            </div>
+
             <div>
               <label for="fBornKn" class="block text-xs font-semibold text-slate-700 mb-1">ಜನನ (Born in Kannada)</label>
               <input id="fBornKn" type="text" placeholder="ಉದಾ: 5 ಜುಲೈ 1995, ಕೊಡಗು" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
@@ -1204,7 +1208,17 @@
         : ['Notable competitor in ' + article.sport];
       achievements.forEach((item) => {
         const li = document.createElement('li');
-        li.textContent = item;
+        const cleanItem = String(item || '').replace(/^[•\-*]\s*/, '').trim();
+        const match = cleanItem.match(/^([^:—–-]+?)(\s*(?::|—|–| - )\s*)(.+)$/);
+        if (match) {
+          const strong = document.createElement('strong');
+          strong.className = 'font-bold text-slate-900';
+          strong.textContent = match[1].trim();
+          li.appendChild(strong);
+          li.appendChild(document.createTextNode(match[2] + match[3]));
+        } else {
+          li.textContent = cleanItem;
+        }
         achEl.appendChild(li);
       });
 
@@ -1217,7 +1231,7 @@
       stats.forEach((row) => {
         const tr = document.createElement('tr');
         tr.innerHTML = `
-          <td class="px-4 py-2.5 font-medium text-slate-700">${escapeHtml(row.label)}</td>
+          <td class="px-4 py-2.5 font-bold text-slate-900">${escapeHtml(String(row.label || "").replace(/^[•\-*]\s*/, "").trim())}</td>
           <td class="px-4 py-2.5 text-slate-900">${escapeHtml(row.value)}</td>
         `;
         statsBody.appendChild(tr);
@@ -1226,18 +1240,15 @@
       // Infobox & Photo Column
       const photoSrc = article.photo || makeFallbackAvatar(article.name, article.sport);
       document.getElementById('infoName').textContent = article.name;
-      document.getElementById('infoRole').textContent = article.role || article.sport;
       const infoPhoto = document.getElementById('infoPhoto');
       infoPhoto.src = photoSrc;
       infoPhoto.alt = article.name;
       infoPhoto.onerror = () => {
         infoPhoto.src = makeFallbackAvatar(article.name, article.sport);
       };
-      document.getElementById('infoCaption').textContent = article.photoCaption || `${article.name} — ${article.sport}`;
 
       const infoRows = [
         { k: 'Sport', v: article.sport },
-        { k: 'Nationality', v: article.nationality },
         { k: 'Born', v: article.born },
         { k: 'Height', v: article.height },
         { k: 'Teams / Discipline', v: article.teams }
@@ -1393,7 +1404,7 @@
         document.getElementById('modalTitle').textContent = `Edit Article: ${articleToEdit.name}`;
         document.getElementById('fName').value = articleToEdit.name || '';
         document.getElementById('fSport').value = articleToEdit.sport || '';
-        document.getElementById('fNationality').value = articleToEdit.nationality || '';
+        
         document.getElementById('fBorn').value = articleToEdit.born || '';
         document.getElementById('fHeight').value = articleToEdit.height || '';
         document.getElementById('fTeams').value = articleToEdit.teams || '';
@@ -1407,7 +1418,7 @@
         const kn = articleToEdit.kn || {};
         document.getElementById('fNameKn').value = kn.name || '';
         document.getElementById('fSportKn').value = kn.sport || '';
-        document.getElementById('fNationalityKn').value = kn.nationality || '';
+        
         document.getElementById('fBornKn').value = kn.born || '';
         document.getElementById('fTeamsKn').value = kn.teams || '';
         document.getElementById('fSummaryKn').value = kn.summary || '';
@@ -1597,11 +1608,11 @@
       e.preventDefault();
       const name = document.getElementById('fName').value.trim();
       const sport = document.getElementById('fSport').value.trim();
-      const nationality = document.getElementById('fNationality').value.trim();
+      const nationality = 'Indian';
       const summary = document.getElementById('fSummary').value.trim();
       const bioRaw = document.getElementById('fBio').value.trim();
 
-      if (!name || !sport || !nationality || !summary || !bioRaw) {
+      if (!name || !sport || !summary || !bioRaw) {
         formError.textContent = 'Please fill in all required fields (*).';
         formError.classList.remove('hidden');
         return;
@@ -1625,7 +1636,7 @@
 
       const knName = document.getElementById('fNameKn').value.trim();
       const knSport = document.getElementById('fSportKn').value.trim();
-      const knNationality = document.getElementById('fNationalityKn').value.trim();
+      const knNationality = '';
       const knBorn = document.getElementById('fBornKn').value.trim();
       const knTeams = document.getElementById('fTeamsKn').value.trim();
       const knSummary = document.getElementById('fSummaryKn').value.trim();
@@ -2188,7 +2199,7 @@
         openArticleModal(null);
         document.getElementById('fName').value = parsed.name || '';
         document.getElementById('fSport').value = parsed.sport || '';
-        document.getElementById('fNationality').value = parsed.nationality || 'Indian';
+        
         document.getElementById('fBorn').value = parsed.born || '';
         document.getElementById('fHeight').value = parsed.height || '';
         document.getElementById('fTeams').value = parsed.teams || '';
@@ -2200,7 +2211,7 @@
         const pkn = parsed.kn || {};
         document.getElementById('fNameKn').value = pkn.name || '';
         document.getElementById('fSportKn').value = pkn.sport || '';
-        document.getElementById('fNationalityKn').value = pkn.nationality || '';
+        
         document.getElementById('fBornKn').value = pkn.born || '';
         document.getElementById('fTeamsKn').value = pkn.teams || '';
         document.getElementById('fSummaryKn').value = pkn.summary || '';
