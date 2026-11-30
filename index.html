@@ -132,6 +132,32 @@
       grid-column: span 1 / span 1 !important;
       position: static !important;
     }
+    @media print {
+      header, footer, #kodaguHomeBanner, #homePageView,
+      #articleWorkspace > aside:first-child,
+      #backToHomeBtn, #listenArticleBtn, #shareArticleBtn, #printArticleBtn,
+      #bookmarkArticleBtn, #editArticleBtn, #deleteArticleBtn,
+      #adminGalleryActions, #adminInfoboxPhotoActions, #toast {
+        display: none !important;
+      }
+      body, #mainContainer {
+        background: #ffffff !important;
+        border: none !important;
+        box-shadow: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        max-width: 100% !important;
+      }
+      #articleWorkspace {
+        display: block !important;
+      }
+      #articleWorkspace article,
+      #articleWorkspace aside {
+        border: none !important;
+        padding: 0 !important;
+        margin-bottom: 16px !important;
+      }
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -379,7 +405,16 @@
           </h2>
           <p id="lblHomeStats" class="text-xs sm:text-sm text-slate-600 mt-0.5"></p>
         </div>
-        <div id="homeSportPills" class="flex flex-wrap items-center gap-2"></div>
+        <div class="flex flex-wrap items-center gap-3">
+          <div id="homeSportPills" class="flex flex-wrap items-center gap-2"></div>
+          <div class="flex items-center gap-1.5">
+            <label for="homeSortSelect" id="lblHomeSort" class="text-xs font-semibold text-slate-500 whitespace-nowrap">Sort:</label>
+            <select id="homeSortSelect" class="min-h-[34px] text-xs bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5 text-slate-800 font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500">
+              <option value="recent">Recently Added</option>
+              <option value="az">A–Z</option>
+            </select>
+          </div>
+        </div>
       </div>
 
       <div id="homeAthletesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5"></div>
@@ -454,6 +489,24 @@
               >
                 <i data-lucide="volume-2" class="w-4 h-4"></i>
                 <span id="listenBtnText">Listen</span>
+              </button>
+              <button
+                id="shareArticleBtn"
+                type="button"
+                class="min-h-[38px] inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold rounded-md border border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 transition"
+                title="Share direct link on WhatsApp"
+              >
+                <i data-lucide="share-2" class="w-3.5 h-3.5"></i>
+                <span id="lblShareBtn">Share</span>
+              </button>
+              <button
+                id="printArticleBtn"
+                type="button"
+                class="min-h-[38px] inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-md border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 transition"
+                title="Print or Save as PDF"
+              >
+                <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+                <span id="lblPrintBtn">Print / PDF</span>
               </button>
               <button
                 id="bookmarkArticleBtn"
@@ -610,6 +663,9 @@
       </button>
       <span id="adminStatusBadge" class="hidden px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-semibold">Admin Active</span>
     </div>
+    <p class="text-xs text-slate-500 pt-1">
+      &copy; 2026 Kodagu SportsPedia. All rights reserved.
+    </p>
   </footer>
 
   <!-- Admin Login Modal -->
@@ -797,6 +853,19 @@
           <p class="text-xs text-slate-600 bg-amber-50 border border-amber-200 rounded-lg p-2.5">
             Fill in the Kannada version below so visitors see your exact grammar-checked text instantly when switching to <strong>ಕನ್ನಡ</strong>. Leave blank to auto-translate instead.
           </p>
+          <div class="p-3 bg-emerald-50/70 border border-emerald-200 rounded-lg flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2 flex-wrap">
+              <label class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white bg-emerald-700 rounded-md hover:bg-emerald-800 cursor-pointer transition">
+                <i data-lucide="file-up" class="w-3.5 h-3.5"></i>
+                <span>ಕನ್ನಡ ಫೈಲ್ ಅಪ್‌ಲೋಡ್ (.txt / .md)</span>
+                <input id="knFileInput" type="file" accept=".txt,.md,text/plain" class="hidden" />
+              </label>
+              <span id="knUploadFileName" class="text-[11px] text-slate-600"></span>
+            </div>
+            <button id="downloadKnTemplateBtn" type="button" class="text-xs font-semibold text-blue-700 hover:underline">
+              ಕನ್ನಡ ಟೆಂಪ್ಲೇಟ್ ಡೌನ್‌ಲೋಡ್ (.txt)
+            </button>
+          </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label for="fNameKn" class="block text-xs font-semibold text-slate-700 mb-1">ಕ್ರೀಡಾಪಟುವಿನ ಹೆಸರು (Name in Kannada)</label>
@@ -994,6 +1063,7 @@
     let editingId = null;
     let uploadedPhotoDataUrl = '';
     let showSavedOnly = false;
+    let homeSortOrder = 'recent'; // 'recent' or 'az'
 
     // DOM Elements
     const sportFilter = document.getElementById('sportFilter');
@@ -1371,10 +1441,28 @@
         pillsEl.appendChild(makePill(`${s} (${cnt})`, s));
       });
 
+      const sortSelect = document.getElementById('homeSortSelect');
+      if (sortSelect) {
+        sortSelect.options[0].textContent = isKn ? 'ಇತ್ತೀಚೆಗೆ ಸೇರಿಸಿದವು' : 'Recently Added';
+        sortSelect.options[1].textContent = isKn ? 'ಅ–ಆ (A–Z)' : 'A–Z';
+        sortSelect.value = homeSortOrder;
+      }
+      const lblHomeSort = document.getElementById('lblHomeSort');
+      if (lblHomeSort) lblHomeSort.textContent = isKn ? 'ವಿಂಗಡಿಸಿ:' : 'Sort:';
+
+      const sorted = [...filtered].sort((a, b) => {
+        if (homeSortOrder === 'az') {
+          const nameA = (isKn && a.kn && a.kn.name) ? a.kn.name : (a.name || '');
+          const nameB = (isKn && b.kn && b.kn.name) ? b.kn.name : (b.name || '');
+          return nameA.localeCompare(nameB, isKn ? 'kn' : 'en', { sensitivity: 'base' });
+        }
+        return (b.createdAt || 0) - (a.createdAt || 0);
+      });
+
       // Athletes Directory Cards
       const grid = document.getElementById('homeAthletesGrid');
       grid.innerHTML = '';
-      filtered.forEach((a) => {
+      sorted.forEach((a) => {
         const card = document.createElement('button');
         card.type = 'button';
         card.className = 'text-left bg-white border border-slate-200 rounded-xl overflow-hidden shadow-sm hover:shadow-md hover:border-emerald-400 transition flex flex-col group';
@@ -1390,7 +1478,7 @@
           <div class="p-4 flex-1 flex flex-col">
             <span class="inline-block self-start px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200 mb-2">${escapeHtml(dispSport)}</span>
             <h3 class="text-base font-bold text-slate-900 wiki-serif group-hover:text-blue-700 transition">${escapeHtml(dispName)}</h3>
-            <p class="text-xs text-slate-600 mt-1.5 line-clamp-3 leading-relaxed">${escapeHtml(dispSummary || '')}</p>
+            <p class="text-xs text-slate-600 mt-1.5 line-clamp-2 leading-relaxed">${escapeHtml(dispSummary || '')}</p>
           </div>
         `;
         const img = card.querySelector('img');
@@ -1463,6 +1551,9 @@
       const active = filtered.find((a) => a.id === currentArticleId) || filtered[0];
       currentArticleId = active.id;
       articleSelect.value = active.id;
+      if (window.location.hash !== '#' + active.id) {
+        history.replaceState(null, '', '#' + active.id);
+      }
 
       const myToken = ++renderApp._token;
       renderArticle(active);
@@ -1508,6 +1599,8 @@
     function openArticleModal(articleToEdit = null) {
       formError.classList.add('hidden');
       switchFormLangTab('en');
+      const knFileLbl = document.getElementById('knUploadFileName');
+      if (knFileLbl) knFileLbl.textContent = '';
       uploadedPhotoDataUrl = '';
       const previewWrap = document.getElementById('fPhotoPreviewWrap');
       const previewImg = document.getElementById('fPhotoPreview');
@@ -1588,10 +1681,17 @@
 
     function goHome() {
       activeViewMode = 'home';
+      if (window.location.hash) {
+        history.replaceState(null, '', window.location.pathname + window.location.search);
+      }
       document.getElementById('kodaguHomeBanner').classList.remove('hidden');
       window.scrollTo({ top: 0, behavior: 'smooth' });
       renderApp();
     }
+    document.getElementById('homeSortSelect').addEventListener('change', (e) => {
+      homeSortOrder = e.target.value;
+      renderApp();
+    });
     document.getElementById('homeBtn').addEventListener('click', goHome);
     document.getElementById('brandHomeLink').addEventListener('click', goHome);
     document.getElementById('backToHomeBtn').addEventListener('click', goHome);
@@ -1822,6 +1922,7 @@
           stats,
           kn: knData,
           bookmarked: false,
+          createdAt: Date.now(),
           updatedAt: nowLabel
         };
         articles.unshift(newArticle);
@@ -1889,6 +1990,8 @@
         outline: 'Article Outline',
         listen: 'Listen',
         stop: 'Stop',
+        share: 'Share',
+        printPdf: 'Print / PDF',
         save: 'Save',
         edit: 'Edit',
         del: 'Delete',
@@ -1926,6 +2029,8 @@
         outline: 'ಲೇಖನದ ರೂಪರೇಷೆ',
         listen: 'ಕೇಳಿ',
         stop: 'ನಿಲ್ಲಿಸಿ',
+        share: 'ಹಂಚಿಕೊಳ್ಳಿ',
+        printPdf: 'ಪ್ರಿಂಟ್ / PDF',
         save: 'ಉಳಿಸಿ',
         edit: 'ತಿದ್ದುಪಡಿ',
         del: 'ಅಳಿಸಿ',
@@ -2006,6 +2111,8 @@
       document.getElementById('lblHideBanner').textContent = t.hideBanner;
       document.getElementById('lblEmptyAdd').textContent = t.emptyAdd;
       document.getElementById('lblOutlineHeading').textContent = t.outline;
+      document.getElementById('lblShareBtn').textContent = t.share;
+      document.getElementById('lblPrintBtn').textContent = t.printPdf;
       document.getElementById('lblEditBtn').textContent = t.edit;
       document.getElementById('lblDeleteBtn').textContent = t.del;
       document.getElementById('lblSecBio').textContent = t.secBio;
@@ -2588,6 +2695,142 @@
       showToast('Picture link saved');
     });
 
+
+    // Direct Share (#article-id for WhatsApp) & Print / Save PDF
+    document.getElementById('shareArticleBtn').addEventListener('click', async () => {
+      const active = articles.find((a) => a.id === currentArticleId);
+      if (!active) return;
+      const shareUrl = `${window.location.origin}${window.location.pathname}#${active.id}`;
+      const dispName = (prefs.lang === 'kn' && active.kn && active.kn.name) ? active.kn.name : active.name;
+      const shareText = `${dispName} — Kodagu SportsPedia`;
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        try { await navigator.clipboard.writeText(shareUrl); } catch (e) {}
+      }
+
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: shareText, text: shareText, url: shareUrl });
+          return;
+        } catch (e) {}
+      }
+
+      const waUrl = `https://wa.me/?text=${encodeURIComponent(`${shareText}\n${shareUrl}`)}`;
+      window.open(waUrl, '_blank', 'noopener,noreferrer');
+      showToast(prefs.lang === 'kn' ? 'ಲಿಂಕ್ ನಕಲಿಸಲಾಗಿದೆ ಮತ್ತು WhatsApp ತೆರೆಯಲಾಗಿದೆ' : 'Direct link copied & opening WhatsApp');
+    });
+
+    document.getElementById('printArticleBtn').addEventListener('click', () => {
+      window.print();
+    });
+
+    function openArticleFromHash() {
+      const hashId = decodeURIComponent(window.location.hash.replace(/^#/, '').trim());
+      if (!hashId) return;
+      const found = articles.find((a) => a.id === hashId);
+      if (found) {
+        currentArticleId = found.id;
+        activeViewMode = 'article';
+        renderApp();
+      }
+    }
+    window.addEventListener('hashchange', openArticleFromHash);
+
+    // Kannada .txt / .md Template Download & Parser inside ಕನ್ನಡ tab
+    document.getElementById('downloadKnTemplateBtn').addEventListener('click', () => {
+      const sampleKn = [
+        'ಹೆಸರು: ಅಶ್ವಿನಿ ಪೊನ್ನಪ್ಪ',
+        'ಕ್ರೀಡೆ: ಬ್ಯಾಡ್ಮಿಂಟನ್',
+        'ಜನನ: 18 ಸೆಪ್ಟೆಂಬರ್ 1989, ಬೆಂಗಳೂರು, ಕರ್ನಾಟಕ',
+        'ತಂಡಗಳು: ಭಾರತ ರಾಷ್ಟ್ರೀಯ ತಂಡ',
+        '',
+        'ಸಾರಾಂಶ:',
+        'ಅಶ್ವಿನಿ ಪೊನ್ನಪ್ಪ ಕೊಡಗು ಮೂಲದ ಪ್ರಸಿದ್ಧ ಭಾರತೀಯ ಬ್ಯಾಡ್ಮಿಂಟನ್ ಆಟಗಾರ್ತಿ.',
+        '',
+        'ಜೀವನಚರಿತ್ರೆ:',
+        'ಮಹಿಳೆಯರ ಮತ್ತು ಮಿಶ್ರ ಡಬಲ್ಸ್ ವಿಭಾಗದಲ್ಲಿ ತಮ್ಮ ಶಕ್ತಿಯುತ ಆಟದಿಂದ ಗುರುತಿಸಿಕೊಂಡಿರುವ ಅಶ್ವಿನಿ, 2010ರ ಕಾಮನ್‌ವೆಲ್ತ್ ಕ್ರೀಡಾಕೂಟದಲ್ಲಿ ಚಿನ್ನದ ಪದಕ ಗೆದ್ದಿದ್ದಾರೆ.',
+        '',
+        'ಸಾಧನೆಗಳು:',
+        '- ಕಾಮನ್‌ವೆಲ್ತ್ ಕ್ರೀಡಾಕೂಟದ ಚಿನ್ನದ ಪದಕ (2010)',
+        '- ವಿಶ್ವ ಚಾಂಪಿಯನ್‌ಶಿಪ್ ಕಂಚಿನ ಪದಕ (2011)',
+        '- ಅರ್ಜುನ ಪ್ರಶಸ್ತಿ ಪುರಸ್ಕೃತರು',
+        '',
+        'ಅಂಕಿಅಂಶಗಳು:',
+        'ವಿಶ್ವ ಶ್ರೇಯಾಂಕ: 10 (ಮಹಿಳೆಯರ ಡಬಲ್ಸ್)',
+        'ಒಲಿಂಪಿಕ್ಸ್ ಭಾಗವಹಿಸುವಿಕೆ: 2012, 2016, 2024'
+      ].join('\n');
+      const blob = new Blob([sampleKn], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'kannada-athlete-template.txt';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    });
+
+    function parseKannadaTextArticle(rawText) {
+      const kn = { name: '', sport: '', born: '', teams: '', summary: '', biography: [], achievements: [], stats: [] };
+      let currentSection = null;
+      const lines = rawText.replace(/\r\n/g, '\n').split('\n');
+
+      for (const rawLine of lines) {
+        const line = rawLine.trim();
+        if (!line) continue;
+
+        const keyMatch = line.match(/^(ಹೆಸರು|ಕ್ರೀಡೆ|ಜನನ|ತಂಡಗಳು|ಸಾರಾಂಶ|ಜೀವನಚರಿತ್ರೆ|ಸಾಧನೆಗಳು|ಅಂಕಿಅಂಶಗಳು)\s*:\s*(.*)$/);
+        if (keyMatch) {
+          const key = keyMatch[1];
+          const val = keyMatch[2].trim();
+          if (key === 'ಹೆಸರು') { kn.name = val; currentSection = null; }
+          else if (key === 'ಕ್ರೀಡೆ') { kn.sport = val; currentSection = null; }
+          else if (key === 'ಜನನ') { kn.born = val; currentSection = null; }
+          else if (key === 'ತಂಡಗಳು') { kn.teams = val; currentSection = null; }
+          else if (key === 'ಸಾರಾಂಶ') { currentSection = 'summary'; if (val) kn.summary = val; }
+          else if (key === 'ಜೀವನಚರಿತ್ರೆ') { currentSection = 'biography'; if (val) kn.biography.push(val); }
+          else if (key === 'ಸಾಧನೆಗಳು') { currentSection = 'achievements'; if (val) kn.achievements.push(val.replace(/^[-*•]\s*/, '')); }
+          else if (key === 'ಅಂಕಿಅಂಶಗಳು') { currentSection = 'stats'; }
+          continue;
+        }
+
+        if (currentSection === 'summary') {
+          kn.summary = (kn.summary ? kn.summary + ' ' : '') + line;
+        } else if (currentSection === 'biography') {
+          kn.biography.push(line);
+        } else if (currentSection === 'achievements') {
+          kn.achievements.push(line.replace(/^[-*•]\s*/, ''));
+        } else if (currentSection === 'stats') {
+          const colonIdx = line.indexOf(':');
+          if (colonIdx !== -1) {
+            kn.stats.push({ label: line.slice(0, colonIdx).trim(), value: line.slice(colonIdx + 1).trim() });
+          }
+        }
+      }
+      return kn;
+    }
+
+    document.getElementById('knFileInput').addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      document.getElementById('knUploadFileName').textContent = file.name;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const parsedKn = parseKannadaTextArticle(String(reader.result || ''));
+        document.getElementById('fNameKn').value = parsedKn.name || '';
+        document.getElementById('fSportKn').value = parsedKn.sport || '';
+        document.getElementById('fBornKn').value = parsedKn.born || '';
+        document.getElementById('fTeamsKn').value = parsedKn.teams || '';
+        document.getElementById('fSummaryKn').value = parsedKn.summary || '';
+        document.getElementById('fBioKn').value = parsedKn.biography.join('\n\n');
+        document.getElementById('fAchievementsKn').value = parsedKn.achievements.join('\n');
+        document.getElementById('fStatsKn').value = parsedKn.stats.map((s) => `${s.label}: ${s.value}`).join('\n');
+        showToast('ಕನ್ನಡ ವಿವರಗಳನ್ನು ತುಂಬಲಾಗಿದೆ — ಪರಿಶೀಲಿಸಿ ಉಳಿಸಿ');
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    });
+
     // Init
     initFirebase();
     loadSiteText();
@@ -2597,6 +2840,7 @@
     if (articles.length > 0) currentArticleId = articles[0].id;
     updateAdminUI();
     renderApp();
+    openArticleFromHash();
 
     if (isFirebaseReady && auth && db) {
       auth.onAuthStateChanged((user) => {
@@ -2615,6 +2859,7 @@
           currentArticleId = articles[0].id;
         }
         renderApp();
+        openArticleFromHash();
       });
     }
   </script>
