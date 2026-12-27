@@ -4,7 +4,17 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Kodagu SportsPedia | ಕೊಡಗು ಸ್ಪೋರ್ಟ್ಸ್‌ಪೀಡಿಯಾ</title>
-  <meta name="description" content="The bilingual digital encyclopedia of Kodagu's sports heritage, Olympians, World Cup medalists, athletes, coaches, and tournaments." />
+  <meta name="description" content="The bilingual digital encyclopedia celebrating Kodagu's sporting pride — Olympians, World Cup medalists, athletes, coaches, umpires, commentators, and tournaments." />
+
+  <!-- Favicon & Social Sharing Preview -->
+  <link rel="icon" type="image/png" href="favicon.png" />
+  <link rel="apple-touch-icon" href="favicon.png" />
+  <meta property="og:title" content="Kodagu SportsPedia | ಕೊಡಗು ಸ್ಪೋರ್ಟ್ಸ್‌ಪೀಡಿಯಾ" />
+  <meta property="og:description" content="The Sports Biography Encyclopedia of Kodagu — celebrating Olympians, national medalists, coaches, and sporting heritage." />
+  <meta property="og:image" content="preview.jpg" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="preview.jpg" />
 
   <!-- Firebase SDKs (Compat v10.12.2 - Spark Free Plan: Auth + Firestore only, Zero Billing) -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -13,41 +23,92 @@
 
   <style>
     :root {
-      --bg: #ffffff;
-      --surface: #f8f9fa;
-      --border: #a2a9b1;
-      --border-light: #eaecf0;
-      --text: #202122;
-      --muted: #54595d;
-      --accent: #3366cc;
-      --accent-hover: #2a4b8d;
-      --badge-bg: #eaf3ff;
-      --badge-text: #1d4ed8;
-      --danger: #d33;
-      --success: #14866d;
+      --bg: #f5f7f6;
+      --surface: #ffffff;
+      --surface-alt: #f0f5f2;
+      --surface-warm: #fdf8eb;
+      --border: #d8e2dc;
+      --border-strong: #b9cac0;
+      --text: #1b2622;
+      --muted: #52635c;
+      --primary: #0f6e4b;
+      --primary-dark: #0a5237;
+      --primary-soft: #e6f4ee;
+      --primary-soft-border: #b8dfcd;
+      --gold-bg: #fef6e4;
+      --gold-border: #ecd5a0;
+      --gold-text: #8c5a08;
+      --danger: #b91c1c;
+      --danger-soft: #fef2f2;
+      --shadow-sm: 0 1px 3px rgba(15, 42, 30, 0.06);
+      --shadow-md: 0 8px 24px rgba(15, 42, 30, 0.11);
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --font-serif: Georgia, "Times New Roman", serif;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Kannada", Helvetica, Arial, sans-serif;
     }
+
+    /* High Contrast Accessibility Mode (Forest/Emerald + Gold, Zero Blue) */
+    body.high-contrast {
+      --bg: #0c120f;
+      --surface: #141d18;
+      --surface-alt: #1b2821;
+      --surface-warm: #272213;
+      --border: #334a3d;
+      --border-strong: #4e705e;
+      --text: #f5faf7;
+      --muted: #b7cbc0;
+      --primary: #22a06b;
+      --primary-dark: #198256;
+      --primary-soft: #133526;
+      --primary-soft-border: #28694b;
+      --gold-bg: #2e2510;
+      --gold-border: #7a5f21;
+      --gold-text: #f7d277;
+      --danger: #f87171;
+      --danger-soft: #311515;
+    }
+
+    html { font-size: 16px; }
+    html.font-lg { font-size: 18px; }
+    html.font-xl { font-size: 20px; }
 
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Lato, Helvetica, Arial, sans-serif;
+      font-family: var(--font-sans);
       background: var(--bg);
       color: var(--text);
-      line-height: 1.6;
+      line-height: 1.55;
+      transition: background 0.18s ease, color 0.18s ease;
     }
 
-    /* Header & Wikipedia-inspired top bar */
+    /* Mobile Preview Mode Toggle */
+    body.force-mobile .page-shell {
+      max-width: 440px;
+      margin: 0 auto;
+    }
+    body.force-mobile .article-grid {
+      grid-template-columns: 1fr !important;
+    }
+    body.force-mobile .excel-filter-grid {
+      grid-template-columns: 1fr !important;
+    }
+
+    /* ================= HEADER ================= */
     header {
       background: var(--surface);
       border-bottom: 1px solid var(--border);
-      padding: 12px 16px;
       position: sticky;
       top: 0;
-      z-index: 50;
+      z-index: 60;
+      box-shadow: var(--shadow-sm);
     }
     .header-inner {
-      max-width: 1120px;
+      max-width: 1140px;
       margin: 0 auto;
+      padding: 10px 16px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -59,189 +120,666 @@
       align-items: center;
       gap: 10px;
       cursor: pointer;
+      user-select: none;
+    }
+    .brand-logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid var(--primary);
+      background: var(--surface-warm);
+      flex-shrink: 0;
     }
     .brand h1 {
-      font-family: "Linux Libertine", Georgia, Times, serif;
-      font-size: 1.45rem;
+      font-family: var(--font-serif);
+      font-size: 1.25rem;
       margin: 0;
-      font-weight: normal;
-      color: #000;
+      color: var(--text);
+      line-height: 1.15;
+      font-weight: 700;
     }
     .brand span {
       display: block;
-      font-size: 0.78rem;
+      font-size: 0.74rem;
       color: var(--muted);
     }
-    .header-actions {
+
+    .nav-actions {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
     }
     button, .btn {
       font-family: inherit;
-      font-size: 0.86rem;
+      font-size: 0.84rem;
       padding: 6px 11px;
       border: 1px solid var(--border);
-      background: #fff;
+      background: var(--surface);
       color: var(--text);
-      border-radius: 3px;
+      border-radius: var(--radius-sm);
       cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      line-height: 1.2;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
     }
-    button:hover { background: #f1f3f5; }
+    button:hover {
+      background: var(--surface-alt);
+      border-color: var(--border-strong);
+    }
     button.primary {
-      background: var(--accent);
-      color: #fff;
-      border-color: var(--accent);
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
       font-weight: 600;
     }
-    button.primary:hover { background: var(--accent-hover); }
+    button.primary:hover {
+      background: var(--primary-dark);
+      border-color: var(--primary-dark);
+    }
+    button.soft-green {
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      border-color: var(--primary-soft-border);
+      font-weight: 600;
+    }
+    button.lang-btn {
+      background: var(--gold-bg);
+      color: var(--gold-text);
+      border-color: var(--gold-border);
+      font-weight: 600;
+    }
+    button.lang-btn:hover {
+      filter: brightness(0.97);
+    }
     button.danger {
       color: var(--danger);
       border-color: var(--danger);
+      background: var(--surface);
     }
+    button.danger:hover {
+      background: var(--danger-soft);
+    }
+    button.active-pill {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+      font-weight: 600;
+    }
+
     .reader-pill {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      font-size: 0.82rem;
-      background: #eaf3ff;
-      color: #1d4ed8;
-      border: 1px solid #bfdbfe;
-      padding: 4px 9px;
-      border-radius: 3px;
+      font-size: 0.8rem;
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      border: 1px solid var(--primary-soft-border);
+      padding: 4px 8px;
+      border-radius: var(--radius-sm);
+      font-weight: 500;
     }
 
-    /* Hero Banner */
-    .hero-wrap {
-      max-width: 1120px;
-      margin: 14px auto 0;
-      padding: 0 16px;
+    /* ================= UTILITY & ACCESSIBILITY STRIP ================= */
+    .utility-strip {
+      background: var(--surface-alt);
+      border-bottom: 1px solid var(--border);
     }
-    .hero-banner {
-      width: 100%;
-      max-height: 220px;
-      object-fit: cover;
-      border: 1px solid var(--border-light);
-      border-radius: 3px;
-      display: block;
-      background: #eef2f6;
-    }
-    .welcome-box {
-      background: var(--surface);
-      border: 1px solid var(--border-light);
-      border-left: 4px solid var(--accent);
-      padding: 16px 18px;
-      margin-top: 12px;
-      font-size: 0.96rem;
-    }
-
-    /* Main Container */
-    main {
-      max-width: 1120px;
-      margin: 16px auto 40px;
-      padding: 0 16px;
-    }
-
-    /* Unified Search & Clean Dropdown Controls */
-    .controls-panel {
-      background: var(--surface);
-      border: 1px solid var(--border-light);
-      padding: 14px;
-      margin-bottom: 16px;
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 10px;
-    }
-    @media (min-width: 768px) {
-      .controls-panel {
-        grid-template-columns: 2fr 1fr 1.2fr 1fr;
-      }
-    }
-    input[type="text"], input[type="email"], input[type="password"], input[type="url"], select, textarea {
-      width: 100%;
-      padding: 8px 10px;
-      border: 1px solid var(--border);
-      border-radius: 3px;
-      font-family: inherit;
-      font-size: 0.92rem;
-      background: #fff;
-    }
-
-    /* Discovery Prompt Box (Shown on clean home screen before visitor selects a topic) */
-    .discover-prompt {
-      background: #ffffff;
-      border: 1px solid var(--border-light);
-      padding: 28px 20px;
-      text-align: center;
-      color: var(--muted);
-      margin-top: 8px;
-    }
-    .discover-prompt h3 {
-      font-family: "Linux Libertine", Georgia, Times, serif;
-      font-weight: normal;
-      font-size: 1.35rem;
-      color: var(--text);
-      margin: 0 0 8px;
-    }
-    .discover-prompt p {
-      max-width: 620px;
-      margin: 0 auto 14px;
-      font-size: 0.92rem;
-    }
-    .discover-actions {
+    .utility-inner {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 8px 16px;
       display: flex;
       flex-wrap: wrap;
-      justify-content: center;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .quick-jump {
+      display: flex;
+      align-items: center;
       gap: 8px;
+      flex: 1;
+      min-width: 240px;
+      max-width: 480px;
+    }
+    .quick-jump label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .quick-jump select {
+      flex: 1;
+      padding: 5px 8px;
+      font-size: 0.83rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+    }
+    .quick-count {
+      font-size: 0.75rem;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .a11y-tools {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 5px;
+    }
+    .a11y-group {
+      display: inline-flex;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      background: var(--surface);
+    }
+    .a11y-group button {
+      border: none;
+      border-right: 1px solid var(--border);
+      border-radius: 0;
+      padding: 4px 8px;
+      font-size: 0.76rem;
+    }
+    .a11y-group button:last-child { border-right: none; }
+    .a11y-group button.is-on {
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      font-weight: 700;
     }
 
-    /* Stats & Admin Bar */
-    .sub-bar {
+    /* ================= PAGE SHELL & HERO BANNER ================= */
+    .page-shell {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 16px 16px 48px;
+    }
+
+    .hero-card {
+      position: relative;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      background: linear-gradient(125deg, #0b3b29 0%, #14593e 55%, #1d4d3a 100%);
+      color: #ffffff;
+      min-height: 175px;
+      display: flex;
+      align-items: center;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 16px;
+    }
+    .hero-bg-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.58;
+      z-index: 0;
+    }
+    .hero-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, rgba(6, 38, 25, 0.88) 0%, rgba(10, 56, 37, 0.68) 55%, rgba(8, 34, 23, 0.52) 100%);
+      z-index: 1;
+    }
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      padding: 24px 26px;
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      width: 100%;
+    }
+    .hero-emblem {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      border: 3px solid rgba(255, 255, 255, 0.92);
+      background: #ffffff;
+      object-fit: cover;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+    }
+    .hero-kicker {
+      display: inline-block;
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      color: #e4f7ee;
+      padding: 3px 9px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+    .hero-title {
+      font-family: var(--font-serif);
+      font-size: 1.7rem;
+      margin: 0 0 4px;
+      line-height: 1.15;
+      color: #ffffff;
+    }
+    .hero-subtitle {
+      margin: 0;
+      font-size: 0.9rem;
+      color: #e2efe8;
+      max-width: 650px;
+    }
+
+    @media (max-width: 560px) {
+      .hero-content { padding: 18px; gap: 12px; }
+      .hero-emblem { width: 52px; height: 52px; }
+      .hero-title { font-size: 1.35rem; }
+    }
+
+    /* ================= WELCOME + EXCEL MULTI-STAGE FILTER CARD ================= */
+    .welcome-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow-sm);
+    }
+    .welcome-top {
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .welcome-title {
+      font-family: var(--font-serif);
+      font-size: 1.28rem;
+      margin: 0 0 6px;
+      color: var(--primary-dark);
+    }
+    body.high-contrast .welcome-title { color: #6ee7b7; }
+    .welcome-desc {
+      margin: 0 0 8px;
+      font-size: 0.92rem;
+      color: var(--muted);
+      max-width: 780px;
+    }
+    .welcome-stats {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 10px;
+    }
+    .welcome-cta-row {
+      display: flex;
+      flex-wrap: wrap;
       align-items: center;
       gap: 8px;
-      margin-bottom: 14px;
-      padding-bottom: 8px;
-      border-bottom: 1px solid var(--border-light);
-      font-size: 0.88rem;
-      color: var(--muted);
     }
 
-    /* Article Grid (Shown once visitor searches, chooses a sport/award, or clicks Browse All) */
+    /* Single Unified Search + Excel Multi-Stage Filter Grid */
+    .filter-workbench {
+      border-top: 1px solid var(--border);
+      padding-top: 14px;
+      margin-top: 6px;
+    }
+    .filter-label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .excel-filter-grid {
+      display: grid;
+      grid-template-columns: 1.6fr 1fr 1.15fr 0.95fr 0.85fr;
+      gap: 8px;
+      align-items: stretch;
+    }
+    @media (max-width: 960px) {
+      .excel-filter-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+      .search-box-wrap { grid-column: 1 / -1; }
+    }
+    @media (max-width: 560px) {
+      .excel-filter-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .search-box-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .search-box-wrap .search-icon {
+      position: absolute;
+      left: 11px;
+      color: var(--muted);
+      font-size: 0.9rem;
+      pointer-events: none;
+    }
+    .search-box-wrap input {
+      width: 100%;
+      padding: 9px 32px 9px 33px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.9rem;
+      font-family: inherit;
+    }
+    .search-box-wrap input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-soft);
+    }
+    .search-clear-btn {
+      position: absolute;
+      right: 6px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 3px 6px;
+      font-size: 0.9rem;
+      display: none;
+    }
+    .search-clear-btn.visible { display: inline-flex; }
+
+    /* Excel-Style Multi-Select Filter Dropdown */
+    .ms-dropdown {
+      position: relative;
+    }
+    .ms-trigger {
+      width: 100%;
+      height: 100%;
+      min-height: 38px;
+      justify-content: space-between;
+      padding: 8px 10px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      font-size: 0.85rem;
+      color: var(--text);
+      text-align: left;
+    }
+    .ms-trigger.has-selection {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary-dark);
+      font-weight: 600;
+    }
+    body.high-contrast .ms-trigger.has-selection { color: #a7f3d0; }
+    .ms-trigger-text {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      flex: 1;
+    }
+    .ms-caret {
+      font-size: 0.7rem;
+      opacity: 0.75;
+      margin-left: 6px;
+      flex-shrink: 0;
+    }
+
+    .ms-panel {
+      display: none;
+      position: absolute;
+      top: calc(100% + 5px);
+      left: 0;
+      min-width: 255px;
+      width: 100%;
+      max-width: 320px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-md);
+      z-index: 80;
+      overflow: hidden;
+    }
+    .ms-dropdown.open .ms-panel { display: block; }
+
+    .ms-panel-head {
+      padding: 8px;
+      background: var(--surface-alt);
+      border-bottom: 1px solid var(--border);
+    }
+    .ms-panel-search {
+      width: 100%;
+      padding: 6px 8px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      font-size: 0.82rem;
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+    }
+    .ms-panel-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 6px;
+      font-size: 0.75rem;
+    }
+    .ms-link-btn {
+      border: none;
+      background: transparent;
+      color: var(--primary);
+      padding: 2px 4px;
+      font-size: 0.76rem;
+      font-weight: 600;
+    }
+    .ms-link-btn:hover { background: transparent; text-decoration: underline; }
+
+    .ms-options-list {
+      max-height: 245px;
+      overflow-y: auto;
+      padding: 4px 0;
+    }
+    .ms-option {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 10px;
+      cursor: pointer;
+      font-size: 0.84rem;
+      user-select: none;
+    }
+    .ms-option:hover { background: var(--surface-alt); }
+    .ms-option.zero-count { opacity: 0.52; }
+    .ms-option-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      flex: 1;
+    }
+    .ms-option input[type="checkbox"] {
+      accent-color: var(--primary);
+      width: 15px;
+      height: 15px;
+      margin: 0;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .ms-option-name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .ms-option-count {
+      font-size: 0.74rem;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: var(--surface-alt);
+      color: var(--muted);
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+    .ms-option.checked .ms-option-count {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .sort-select {
+      width: 100%;
+      min-height: 38px;
+      padding: 8px 10px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.85rem;
+      font-family: inherit;
+    }
+
+    /* Active Filter Chips Strip (Only shown when filters are applied) */
+    .active-filters-strip {
+      display: none;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+    }
+    .active-filters-strip.visible { display: flex; }
+    .filter-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      border: 1px solid var(--primary-soft-border);
+    }
+    .filter-chip.gold {
+      background: var(--gold-bg);
+      color: var(--gold-text);
+      border-color: var(--gold-border);
+    }
+    .filter-chip button {
+      border: none;
+      background: transparent;
+      padding: 0 2px;
+      font-size: 0.88rem;
+      color: inherit;
+      line-height: 1;
+    }
+    .filter-chip button:hover { background: transparent; opacity: 0.7; }
+
+    /* ================= SECTION HEADING & ADMIN BAR ================= */
+    .admin-bar {
+      display: none;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--primary-soft);
+      border: 1px solid var(--primary-soft-border);
+      border-radius: var(--radius-md);
+      padding: 10px 14px;
+      margin-bottom: 16px;
+    }
+    .admin-bar.visible { display: flex; }
+
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .section-head h2 {
+      font-family: var(--font-serif);
+      font-size: 1.22rem;
+      margin: 0;
+      color: var(--text);
+    }
+    .section-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+    .browse-link {
+      border: none;
+      background: transparent;
+      color: var(--primary);
+      font-weight: 700;
+      font-size: 0.85rem;
+      padding: 2px 4px;
+    }
+    .browse-link:hover { background: transparent; text-decoration: underline; }
+
+    /* ================= ARTICLE CARD GRID ================= */
     .article-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
       gap: 16px;
     }
     .card {
-      border: 1px solid var(--border-light);
-      background: #fff;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+    }
+    .card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+      border-color: var(--primary-soft-border);
+    }
+    .card-thumb-wrap {
+      width: 100%;
+      aspect-ratio: 16 / 11;
+      background: var(--surface-alt);
+      overflow: hidden;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
     .card-thumb {
       width: 100%;
-      height: 185px;
+      height: 100%;
       object-fit: cover;
-      background: #f1f3f5;
-      border-bottom: 1px solid var(--border-light);
+      object-position: center 20%;
+      display: block;
+    }
+    .card-thumb-placeholder {
+      font-family: var(--font-serif);
+      font-size: 2.2rem;
+      font-weight: 700;
+      color: var(--primary);
+      opacity: 0.45;
     }
     .card-body {
-      padding: 12px;
+      padding: 13px 14px;
       flex: 1;
+      display: flex;
+      flex-direction: column;
     }
-    .card-title {
-      font-family: "Linux Libertine", Georgia, Times, serif;
-      font-size: 1.2rem;
-      margin: 0 0 6px;
-      color: var(--accent);
-      cursor: pointer;
-    }
-    .card-title:hover { text-decoration: underline; }
     .badges {
       display: flex;
       flex-wrap: wrap;
@@ -249,20 +787,40 @@
       margin-bottom: 8px;
     }
     .badge {
-      font-size: 0.74rem;
-      padding: 2px 7px;
-      background: var(--badge-bg);
-      color: var(--badge-text);
-      border-radius: 2px;
+      font-size: 0.72rem;
+      padding: 2px 8px;
+      border-radius: 999px;
       font-weight: 600;
+      line-height: 1.35;
     }
     .badge.sport {
-      background: #eef2f6;
-      color: #334155;
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      border: 1px solid var(--primary-soft-border);
     }
-    .card-excerpt {
-      font-size: 0.9rem;
+    body.high-contrast .badge.sport { color: #a7f3d0; }
+    .badge.milestone {
+      background: var(--gold-bg);
+      color: var(--gold-text);
+      border: 1px solid var(--gold-border);
+    }
+    .badge.more {
+      background: var(--surface-alt);
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+    .card-title {
+      font-family: var(--font-serif);
+      font-size: 1.08rem;
+      margin: 0 0 6px;
       color: var(--text);
+      cursor: pointer;
+      line-height: 1.3;
+    }
+    .card-title:hover { color: var(--primary); }
+    .card-excerpt {
+      font-size: 0.86rem;
+      color: var(--muted);
       margin: 0;
       display: -webkit-box;
       -webkit-line-clamp: 3;
@@ -270,71 +828,104 @@
       overflow: hidden;
     }
     .card-footer {
-      padding: 8px 12px;
-      background: var(--surface);
-      border-top: 1px solid var(--border-light);
+      padding: 9px 14px;
+      background: var(--surface-alt);
+      border-top: 1px solid var(--border);
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 0.82rem;
+      gap: 8px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    .card-origin {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .card-actions {
+      display: flex;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+    .card-actions button {
+      padding: 4px 8px;
+      font-size: 0.78rem;
     }
 
-    /* Wikipedia-Style Article View */
+    .empty-state {
+      grid-column: 1 / -1;
+      background: var(--surface);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 32px 20px;
+      text-align: center;
+      color: var(--muted);
+    }
+
+    /* ================= SINGLE ARTICLE VIEW ================= */
     .article-view {
       display: none;
-      background: #fff;
-      border: 1px solid var(--border-light);
-      padding: 20px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      box-shadow: var(--shadow-sm);
     }
     .article-view.active { display: block; }
     .article-header {
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 10px;
-      margin-bottom: 16px;
+      border-bottom: 2px solid var(--primary-soft);
+      padding-bottom: 14px;
+      margin-bottom: 18px;
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: flex-start;
-      gap: 10px;
+      gap: 12px;
     }
     .article-header h2 {
-      font-family: "Linux Libertine", Georgia, Times, serif;
-      font-size: 1.85rem;
-      font-weight: normal;
-      margin: 0;
+      font-family: var(--font-serif);
+      font-size: 1.75rem;
+      margin: 8px 0 6px;
+      color: var(--text);
+      line-height: 1.25;
     }
     .lang-notice {
-      font-size: 0.82rem;
-      color: var(--muted);
-      background: #fffbeb;
-      border: 1px solid #fde68a;
-      padding: 4px 10px;
-      border-radius: 3px;
-      margin-bottom: 12px;
+      font-size: 0.84rem;
+      color: var(--gold-text);
+      background: var(--gold-bg);
+      border: 1px solid var(--gold-border);
+      padding: 7px 12px;
+      border-radius: var(--radius-sm);
+      margin-bottom: 14px;
       display: none;
     }
     .infobox {
       float: right;
-      width: 270px;
-      margin: 0 0 16px 20px;
-      background: var(--surface);
+      width: 280px;
+      margin: 0 0 18px 22px;
+      background: var(--surface-alt);
       border: 1px solid var(--border);
-      padding: 10px;
+      border-top: 3px solid var(--primary);
+      border-radius: var(--radius-md);
+      padding: 12px;
       font-size: 0.86rem;
     }
-    @media (max-width: 640px) {
+    @media (max-width: 680px) {
       .infobox {
         float: none;
         width: 100%;
-        margin: 0 0 16px 0;
+        margin: 0 0 18px 0;
       }
+      .article-view { padding: 16px; }
     }
     .infobox img {
       width: 100%;
       height: auto;
       display: block;
-      margin-bottom: 8px;
-      border: 1px solid var(--border-light);
+      margin-bottom: 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
     }
     .infobox table {
       width: 100%;
@@ -342,200 +933,390 @@
     }
     .infobox th {
       text-align: left;
-      padding: 4px 6px;
+      padding: 5px 6px;
       vertical-align: top;
       color: var(--muted);
-      width: 40%;
+      width: 38%;
+      border-bottom: 1px solid var(--border);
     }
     .infobox td {
-      padding: 4px 6px;
+      padding: 5px 6px;
       vertical-align: top;
+      border-bottom: 1px solid var(--border);
     }
+    .infobox tr:last-child th, .infobox tr:last-child td { border-bottom: none; }
     .article-content {
       font-size: 0.98rem;
       white-space: pre-line;
+      line-height: 1.72;
     }
 
-    /* Modals */
+    /* ================= MODALS & TAG PICKERS ================= */
     .modal-backdrop {
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(0,0,0,0.5);
-      z-index: 100;
+      background: rgba(10, 26, 19, 0.58);
+      z-index: 120;
       padding: 16px;
       overflow-y: auto;
     }
-    .modal-backdrop.open { display: flex; justify-content: center; align-items: flex-start; }
+    .modal-backdrop.open {
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
     .modal {
-      background: #fff;
+      background: var(--surface);
       border: 1px solid var(--border);
       width: 100%;
-      max-width: 640px;
-      padding: 18px;
+      max-width: 680px;
+      padding: 20px;
       margin: 20px auto;
-      border-radius: 3px;
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
     }
     .modal h3 {
-      margin-top: 0;
-      border-bottom: 1px solid var(--border-light);
-      padding-bottom: 8px;
+      font-family: var(--font-serif);
+      margin: 0 0 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+      color: var(--primary-dark);
     }
-    .form-group { margin-bottom: 12px; }
+    body.high-contrast .modal h3 { color: #6ee7b7; }
+    .form-group { margin-bottom: 13px; }
     .form-group label {
       display: block;
-      font-size: 0.86rem;
+      font-size: 0.84rem;
       font-weight: 600;
-      margin-bottom: 4px;
+      margin-bottom: 5px;
+      color: var(--text);
     }
+    input[type="text"], input[type="email"], input[type="password"], input[type="url"], textarea, select {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 0.9rem;
+      background: var(--surface);
+      color: var(--text);
+    }
+    input:focus, textarea:focus, select:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px var(--primary-soft);
+    }
+    .form-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    @media (max-width: 560px) {
+      .form-row-2 { grid-template-columns: 1fr; }
+    }
+
+    /* Multi-Select Tag Picker inside Admin Modal */
+    .tag-picker-box {
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 10px;
+      background: var(--surface-alt);
+    }
+    .selected-tags-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 8px;
+      min-height: 26px;
+    }
+    .tag-chip-removable {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      background: var(--primary);
+      color: #ffffff;
+    }
+    .tag-chip-removable.gold {
+      background: var(--gold-text);
+      color: #ffffff;
+    }
+    .tag-chip-removable button {
+      border: none;
+      background: transparent;
+      color: #ffffff;
+      padding: 0 2px;
+      font-size: 0.85rem;
+    }
+    .tag-checkbox-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 5px;
+      max-height: 155px;
+      overflow-y: auto;
+      padding: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+    .tag-check-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      padding: 3px 5px;
+      border-radius: 4px;
+    }
+    .tag-check-item:hover { background: var(--surface-alt); }
+    .tag-check-item input {
+      width: auto;
+      accent-color: var(--primary);
+      margin: 0;
+    }
+    .custom-tag-row {
+      display: flex;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .custom-tag-row input { flex: 1; padding: 6px 9px; font-size: 0.84rem; }
+
     .modal-actions {
       display: flex;
       justify-content: flex-end;
       gap: 8px;
-      margin-top: 14px;
+      margin-top: 16px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
     }
 
-    /* Footer */
+    /* ================= FOOTER ================= */
     footer {
-      border-top: 1px solid var(--border-light);
+      border-top: 1px solid var(--border);
       background: var(--surface);
       padding: 20px 16px;
       text-align: center;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       color: var(--muted);
     }
 
-    /* Print to PDF Styles */
+    /* Print / PDF Styles */
     @media print {
-      header, .hero-wrap, .controls-panel, .sub-bar, .discover-prompt, .article-grid, .no-print, footer {
+      header, .utility-strip, .hero-card, .welcome-panel, .admin-bar, .section-head, .article-grid, .no-print, footer {
         display: none !important;
       }
       .article-view {
         display: block !important;
         border: none;
+        box-shadow: none;
         padding: 0;
       }
-      body { font-size: 11pt; }
+      body { background: #ffffff; color: #000000; font-size: 11pt; }
     }
   </style>
 </head>
 <body>
 
+<!-- ================= HEADER (Clean, No Duplicate Search Bar) ================= -->
 <header>
   <div class="header-inner">
-    <div class="brand" onclick="resetToWelcomeHome()">
+    <div class="brand" onclick="resetToHome()">
+      <img src="favicon.png" alt="Kodagu SportsPedia Emblem" class="brand-logo" onerror="this.style.display='none'" />
       <div>
         <h1 id="siteTitle">Kodagu SportsPedia</h1>
-        <span id="siteSubtitle">The Free Encyclopedia of Kodagu Sports Heritage</span>
+        <span id="siteSubtitle">The Sports Biography Encyclopedia Of Kodagu</span>
       </div>
     </div>
-    <div class="header-actions">
-      <button id="langToggleBtn" onclick="toggleLanguage()">ಕನ್ನಡ</button>
-      <button id="bookmarkFilterBtn" onclick="toggleBookmarkView()">★ <span data-i18n="saved">Saved</span> (<span id="bookmarkCount">0</span>)</button>
-      <button onclick="openModal('submitModal')" data-i18n="submitAthlete">+ Submit an Athlete</button>
+
+    <nav class="nav-actions">
+      <button id="homeNavBtn" class="soft-green" onclick="resetToHome()">🏠 <span data-i18n="navHome">Home</span></button>
+      <button onclick="openRandomArticle()">🔀 <span data-i18n="navRandom">Random</span></button>
+      <button id="bookmarkFilterBtn" onclick="toggleBookmarkView()">🔖 <span data-i18n="saved">Saved</span> <strong id="bookmarkCount">0</strong></button>
+      <button id="langToggleBtn" class="lang-btn" onclick="toggleLanguage()">ಕನ್ನಡ</button>
       <span id="readerStatusWrap">
         <button id="readerSignInBtn" onclick="openModal('readerModal')" data-i18n="readerSignIn">Reader Sign In</button>
       </span>
       <button id="adminBtn" onclick="handleAdminClick()" data-i18n="admin">Admin</button>
-    </div>
+    </nav>
   </div>
 </header>
 
-<div class="hero-wrap" id="heroSection">
-  <img src="banner.jpg" alt="Kodagu SportsPedia Banner" class="hero-banner" onerror="this.style.display='none'" />
-  <div class="welcome-box">
-    <div id="welcomeText"></div>
-    <div id="adminWelcomeControl" style="display:none; margin-top:8px;">
-      <button onclick="openBannerEditor()">✏️ Edit Welcome Banner (EN & ಕನ್ನಡ)</button>
+<!-- ================= UTILITY & ACCESSIBILITY STRIP ================= -->
+<div class="utility-strip">
+  <div class="utility-inner">
+    <div class="quick-jump">
+      <label for="quickArticleSelect" data-i18n="checkArticleLabel">Check Article:</label>
+      <select id="quickArticleSelect" onchange="onQuickArticleSelect()">
+        <option value="" data-i18n="selectAthletePlaceholder">Select an athlete article...</option>
+      </select>
+      <span class="quick-count" id="quickArticleCount"></span>
+    </div>
+
+    <div class="a11y-tools">
+      <div class="a11y-group" aria-label="Text size">
+        <button id="fontNormalBtn" class="is-on" onclick="setFontSize('normal')" title="Normal text">A</button>
+        <button id="fontLgBtn" onclick="setFontSize('lg')" title="Large text">A+</button>
+        <button id="fontXlBtn" onclick="setFontSize('xl')" title="Extra large text">A++</button>
+      </div>
+      <button id="contrastBtn" onclick="toggleHighContrast()">◐ <span data-i18n="highContrast">High Contrast</span></button>
+      <div class="a11y-group" aria-label="Layout view">
+        <button id="viewDesktopBtn" class="is-on" onclick="setViewMode('desktop')">🖥 <span data-i18n="viewDesktop">Desktop</span></button>
+        <button id="viewMobileBtn" onclick="setViewMode('mobile')">📱 <span data-i18n="viewMobile">Mobile</span></button>
+      </div>
     </div>
   </div>
 </div>
 
-<main>
-  <!-- Search & Clean Dropdown Controls -->
-  <div id="homeSection">
-    <div class="controls-panel">
-      <input type="text" id="searchInput" placeholder="Search athletes, awards, tournaments, villages..." oninput="onFilterChange()" />
+<!-- ================= MAIN PAGE SHELL ================= -->
+<div class="page-shell">
 
-      <!-- Single Clean Sports Dropdown -->
-      <select id="sportSelect" onchange="onFilterChange()">
-        <option value="" data-i18n="allSports">Select Sport (All)</option>
-        <option value="Hockey" data-i18n="sportHockey">Hockey</option>
-        <option value="Athletics" data-i18n="sportAthletics">Athletics</option>
-        <option value="Football" data-i18n="sportFootball">Football</option>
-        <option value="Cricket" data-i18n="sportCricket">Cricket</option>
-        <option value="Badminton" data-i18n="sportBadminton">Badminton</option>
-        <option value="Tennis" data-i18n="sportTennis">Tennis</option>
-        <option value="Shooting" data-i18n="sportShooting">Shooting</option>
-        <option value="Weightlifting" data-i18n="sportWeightlifting">Weightlifting</option>
-        <option value="Kodava Family Hockey" data-i18n="sportFamilyHockey">Kodava Family Hockey</option>
-        <option value="Other" data-i18n="sportOther">Other</option>
-      </select>
-
-      <!-- Awards & Milestones Dropdown -->
-      <select id="milestoneFilter" onchange="onFilterChange()">
-        <option value="" data-i18n="allMilestones">Filter by Milestone / Award</option>
-        <option value="olympian" data-i18n="msOlympian">Olympian</option>
-        <option value="world_cup" data-i18n="msWorldCup">World Cup</option>
-        <option value="asian_games" data-i18n="msAsianGames">Asian Games</option>
-        <option value="commonwealth" data-i18n="msCommonwealth">Commonwealth Games</option>
-        <option value="khel_ratna" data-i18n="msKhelRatna">Major Dhyan Chand Khel Ratna</option>
-        <option value="padma" data-i18n="msPadma">Padma Shri / Padma Award</option>
-        <option value="arjuna" data-i18n="msArjuna">Arjuna Award</option>
-        <option value="dronacharya" data-i18n="msDronacharya">Dronacharya Award</option>
-        <option value="ekalavya" data-i18n="msEkalavya">Ekalavya Award</option>
-        <option value="kreeda_ratna" data-i18n="msKreedaRatna">Karnataka Kreeda Ratna</option>
-        <option value="rajyotsava" data-i18n="msRajyotsava">Karnataka Rajyotsava Award</option>
-        <option value="international" data-i18n="msInternational">International Representation</option>
-        <option value="national" data-i18n="msNational">National Medalist / Player</option>
-        <option value="state" data-i18n="msState">State Player / Medalist</option>
-        <option value="coach_umpire" data-i18n="msCoachUmpire">Coach / Umpire</option>
-      </select>
-
-      <!-- Sort Dropdown (Includes Sort by Sport) -->
-      <select id="sortOrder" onchange="onSortChange()">
-        <option value="newest" data-i18n="sortNewest">Sort: Recently Added</option>
-        <option value="sport" data-i18n="sortSport">Sort: By Sport (A–Z)</option>
-        <option value="az" data-i18n="sortAZ">Sort: Name (A–Z)</option>
-        <option value="za" data-i18n="sortZA">Sort: Name (Z–A)</option>
-      </select>
+  <!-- HERO BANNER -->
+  <section class="hero-card" id="heroSection">
+    <img src="banner.jpg" alt="Misty hills of Kodagu" class="hero-bg-img" onerror="this.style.display='none'" />
+    <div class="hero-overlay"></div>
+    <div class="hero-content">
+      <img src="favicon.png" alt="Kodagu SportsPedia Crest" class="hero-emblem" onerror="this.style.display='none'" />
+      <div>
+        <div class="hero-kicker" data-i18n="heroKicker">KODAGU • A TIMELESS SPORTING LEGACY</div>
+        <h2 class="hero-title" id="heroTitle">Kodagu SportsPedia</h2>
+        <p class="hero-subtitle" id="heroSubtitle">A dedicated archive celebrating the journeys, milestones, and sporting spirit of Kodagu's sportspersons.</p>
+      </div>
     </div>
+  </section>
 
-    <!-- Admin Bar & Active Filter Status -->
-    <div class="sub-bar" id="subBar">
-      <div id="resultCount"></div>
-      <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-        <button id="clearFiltersBtn" style="display:none;" onclick="resetToWelcomeHome()" data-i18n="clearSelection">✕ Clear Selection</button>
-        <div id="adminBar" style="display:none; gap:8px; flex-wrap:wrap;">
-          <button class="primary" onclick="openEditor()">+ New Article</button>
-          <button onclick="openSubmissionsModal()">Review Submissions (<span id="subCount">0</span>)</button>
-          <button class="danger" onclick="logoutUser()">Logout Admin</button>
+  <!-- HOME SECTION -->
+  <div id="homeSection">
+
+    <!-- WELCOME CARD + SINGLE SEARCH & EXCEL-STYLE MULTI-STAGE FILTERS -->
+    <section class="welcome-panel">
+      <div class="welcome-top">
+        <div>
+          <h2 class="welcome-title" id="welcomeHeading">Welcome to Kodagu SportsPedia – Celebrating the Sporting Pride of Coorg</h2>
+          <div class="welcome-desc" id="welcomeText"></div>
+          <div class="welcome-stats" id="archiveStatsLine">Loading archive...</div>
+          <div class="welcome-cta-row">
+            <button class="primary" onclick="openModal('submitModal')">＋ <span data-i18n="submitAthlete">Submit an Athlete</span></button>
+            <button id="adminWelcomeControl" style="display:none;" onclick="openBannerEditor()">✏️ Edit Welcome Text (EN & ಕನ್ನಡ)</button>
+          </div>
         </div>
       </div>
-    </div>
 
-    <!-- Clean Welcome-Only Prompt (Default State until visitor picks a sport, award, or searches) -->
-    <div class="discover-prompt" id="discoverPrompt">
-      <h3 data-i18n="discoverTitle">Explore Kodagu's Sporting Legacy</h3>
-      <p data-i18n="discoverDesc">
-        Search by athlete name or village above, or select a Sport or Award from the dropdowns to explore biographies tailored to your interest.
-      </p>
-      <div class="discover-actions">
-        <button onclick="browseAllArticles()" data-i18n="browseAllBtn">Browse All Articles</button>
+      <!-- Single Search + Excel-Style Multi-Stage Filter Workbench (No Cluttered Sport Pills) -->
+      <div class="filter-workbench">
+        <div class="filter-label-row">
+          <span data-i18n="filterHint">Multi-stage filter — combine Search, Sport(s), Milestones & Role like Excel:</span>
+          <span id="liveMatchBadge" style="font-weight:600; color:var(--primary);"></span>
+        </div>
+
+        <div class="excel-filter-grid">
+          <!-- 1. Single Search Input -->
+          <div class="search-box-wrap">
+            <span class="search-icon">🔍</span>
+            <input type="text" id="searchInput" placeholder="Search athletes, sports, awards, villages..." oninput="onSearchInput()" />
+            <button class="search-clear-btn" id="searchClearBtn" onclick="clearSearchInput()" title="Clear search">✕</button>
+          </div>
+
+          <!-- 2. Excel-Style Multi-Select Sport(s) Filter -->
+          <div class="ms-dropdown" id="sportDropdown">
+            <button type="button" class="ms-trigger" id="sportTrigger" onclick="toggleFilterPanel('sportDropdown', event)">
+              <span class="ms-trigger-text" id="sportTriggerText">Sport(s): All</span>
+              <span class="ms-caret">▼</span>
+            </button>
+            <div class="ms-panel" onclick="event.stopPropagation()">
+              <div class="ms-panel-head">
+                <input type="text" class="ms-panel-search" id="sportPanelSearch" placeholder="Filter sports..." oninput="renderExcelDropdowns()" />
+                <div class="ms-panel-actions">
+                  <button type="button" class="ms-link-btn" onclick="selectAllInFilter('sport')" data-i18n="selectAll">Select All</button>
+                  <button type="button" class="ms-link-btn" onclick="clearFilterGroup('sport')" data-i18n="clearGroup">Clear</button>
+                </div>
+              </div>
+              <div class="ms-options-list" id="sportOptionsList"></div>
+            </div>
+          </div>
+
+          <!-- 3. Excel-Style Multi-Select Milestone / Award Filter -->
+          <div class="ms-dropdown" id="milestoneDropdown">
+            <button type="button" class="ms-trigger" id="milestoneTrigger" onclick="toggleFilterPanel('milestoneDropdown', event)">
+              <span class="ms-trigger-text" id="milestoneTriggerText">Milestone / Award: All</span>
+              <span class="ms-caret">▼</span>
+            </button>
+            <div class="ms-panel" onclick="event.stopPropagation()">
+              <div class="ms-panel-head">
+                <input type="text" class="ms-panel-search" id="milestonePanelSearch" placeholder="Filter awards..." oninput="renderExcelDropdowns()" />
+                <div class="ms-panel-actions">
+                  <button type="button" class="ms-link-btn" onclick="selectAllInFilter('milestone')" data-i18n="selectAll">Select All</button>
+                  <button type="button" class="ms-link-btn" onclick="clearFilterGroup('milestone')" data-i18n="clearGroup">Clear</button>
+                </div>
+              </div>
+              <div class="ms-options-list" id="milestoneOptionsList"></div>
+            </div>
+          </div>
+
+          <!-- 4. Excel-Style Multi-Select Category / Role Filter -->
+          <div class="ms-dropdown" id="categoryDropdown">
+            <button type="button" class="ms-trigger" id="categoryTrigger" onclick="toggleFilterPanel('categoryDropdown', event)">
+              <span class="ms-trigger-text" id="categoryTriggerText">Role / Category: All</span>
+              <span class="ms-caret">▼</span>
+            </button>
+            <div class="ms-panel" onclick="event.stopPropagation()">
+              <div class="ms-panel-head">
+                <div class="ms-panel-actions" style="margin-top:0;">
+                  <button type="button" class="ms-link-btn" onclick="selectAllInFilter('category')" data-i18n="selectAll">Select All</button>
+                  <button type="button" class="ms-link-btn" onclick="clearFilterGroup('category')" data-i18n="clearGroup">Clear</button>
+                </div>
+              </div>
+              <div class="ms-options-list" id="categoryOptionsList"></div>
+            </div>
+          </div>
+
+          <!-- 5. Sort Dropdown -->
+          <select id="sortOrder" class="sort-select" onchange="applyFilters()" aria-label="Sort articles">
+            <option value="newest" data-i18n="sortNewest">Sort: Recently Added</option>
+            <option value="sport" data-i18n="sortSport">Sort: Sport (A–Z)</option>
+            <option value="az" data-i18n="sortAZ">Sort: Name (A–Z)</option>
+            <option value="za" data-i18n="sortZA">Sort: Name (Z–A)</option>
+          </select>
+        </div>
+
+        <!-- Active Filter Chips Strip (Hidden until visitor picks a filter) -->
+        <div class="active-filters-strip" id="activeFiltersStrip"></div>
+      </div>
+    </section>
+
+    <!-- ADMIN CONTROL BAR -->
+    <div class="admin-bar" id="adminBar">
+      <strong style="color:var(--primary-dark); font-size:0.88rem;">Editorial Admin Mode Active</strong>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="primary" onclick="openEditor()">+ New Article</button>
+        <button onclick="openSubmissionsModal()">Review Submissions (<span id="subCount">0</span>)</button>
+        <button class="danger" onclick="logoutUser()">Logout Admin</button>
       </div>
     </div>
 
-    <!-- Filtered Article Grid (Hidden on initial welcome screen) -->
-    <div class="article-grid" id="articleGrid" style="display:none;"></div>
+    <!-- RECENTLY ADDED / FILTERED SECTION HEAD -->
+    <div class="section-head">
+      <h2 id="gridSectionTitle">Recently Added Sportspersons</h2>
+      <div class="section-meta">
+        <span id="resultCount"></span>
+        <button class="browse-link" id="browseAllToggleBtn" onclick="toggleBrowseAll()"></button>
+      </div>
+    </div>
+
+    <!-- ARTICLE GRID -->
+    <div class="article-grid" id="articleGrid"></div>
   </div>
 
-  <!-- Single Article View -->
+  <!-- ================= SINGLE ARTICLE VIEW ================= -->
   <article class="article-view" id="articleView">
     <div class="article-header">
       <div>
-        <button class="no-print" onclick="backFromArticle()" style="margin-bottom:8px;">← <span data-i18n="back">Back</span></button>
+        <button class="no-print" onclick="backFromArticle()">← <span data-i18n="back">Back</span></button>
         <h2 id="viewTitle"></h2>
-        <div class="badges" id="viewBadges" style="margin-top:6px;"></div>
+        <div class="badges" id="viewBadges"></div>
       </div>
       <div class="no-print" style="display:flex; gap:6px; flex-wrap:wrap;">
         <button id="viewBookmarkBtn" onclick="toggleCurrentBookmark()"></button>
@@ -551,43 +1332,43 @@
     <div class="article-content" id="viewBody"></div>
     <div style="clear:both;"></div>
   </article>
-</main>
+
+</div>
 
 <footer>
   <div id="footerCopyright"></div>
   <div id="footerTagline" style="margin-top:4px;"></div>
 </footer>
 
-<!-- Bilingual Welcome Banner Editor Modal (Admin) -->
+<!-- ================= MODALS ================= -->
+
+<!-- Bilingual Welcome Editor Modal -->
 <div class="modal-backdrop" id="bannerModal">
   <div class="modal">
-    <h3>Edit Welcome Banner (English & ಕನ್ನಡ)</h3>
-    <p style="font-size:0.85rem; color:var(--muted);">
-      Edit both English and Kannada banner messages independently so you can refine wording and grammar in each language.
-    </p>
+    <h3>Edit Welcome Message (English & ಕನ್ನಡ)</h3>
     <div class="form-group">
-      <label>Welcome Banner (English)</label>
+      <label>Welcome Description (English)</label>
       <textarea id="bannerInputEn" rows="4"></textarea>
     </div>
     <div class="form-group">
-      <label>ಸ್ವಾಗತ ಸಂದೇಶ / Welcome Banner (ಕನ್ನಡ)</label>
+      <label>ಸ್ವಾಗತ ಸಂದೇಶ (ಕನ್ನಡ)</label>
       <textarea id="bannerInputKn" rows="4"></textarea>
     </div>
     <div class="modal-actions">
       <button onclick="closeModal('bannerModal')">Cancel</button>
-      <button class="primary" onclick="saveWelcomeBanner()">Save Both Banners</button>
+      <button class="primary" onclick="saveWelcomeBanner()">Save Both</button>
     </div>
   </div>
 </div>
 
-<!-- Optional Visitor / Reader Sign-In Modal -->
+<!-- Optional Reader Sign-In Modal -->
 <div class="modal-backdrop" id="readerModal">
-  <div class="modal" style="max-width:420px;">
+  <div class="modal" style="max-width:430px;">
     <h3 data-i18n="readerModalTitle">Reader Sign In (Optional)</h3>
-    <p style="font-size:0.86rem; color:var(--muted);" data-i18n="readerModalDesc">
-      Sign in to sync your saved bookmarks across devices and track your athlete submissions. Guests can browse freely without signing in.
+    <p style="font-size:0.86rem; color:var(--muted); margin-top:0;" data-i18n="readerModalDesc">
+      Sign in to sync your saved bookmarks across devices. Visitors can browse freely without signing in.
     </p>
-    <button class="primary" style="width:100%; padding:10px; margin-bottom:12px;" onclick="readerGoogleSignIn()" data-i18n="continueGoogle">
+    <button class="primary" style="width:100%; justify-content:center; padding:10px; margin-bottom:12px;" onclick="readerGoogleSignIn()" data-i18n="continueGoogle">
       Continue with Google
     </button>
     <div style="text-align:center; font-size:0.8rem; color:var(--muted); margin:8px 0;">— or use Email & Password —</div>
@@ -628,45 +1409,82 @@
   </div>
 </div>
 
-<!-- Create / Edit Article Modal (Cloudinary Free Tier Photo Upload) -->
+<!-- Create / Edit Article Modal with Multi-Select Sports, Milestones & Role Tagging -->
 <div class="modal-backdrop" id="editorModal">
   <div class="modal">
     <h3 id="editorTitle">Add / Edit Article</h3>
     <input type="hidden" id="editId" />
-    <div class="form-group">
-      <label>Name / Title (English) *</label>
-      <input type="text" id="artTitleEn" required />
+
+    <div class="form-row-2">
+      <div class="form-group">
+        <label>Name / Title (English) *</label>
+        <input type="text" id="artTitleEn" required />
+      </div>
+      <div class="form-group">
+        <label>Name / Title (ಕನ್ನಡ)</label>
+        <input type="text" id="artTitleKn" />
+      </div>
     </div>
+
+    <!-- Multi-Select Sports Tagging -->
     <div class="form-group">
-      <label>Name / Title (ಕನ್ನಡ)</label>
-      <input type="text" id="artTitleKn" />
+      <label>Sport(s) — Multi-Select Tags</label>
+      <div class="tag-picker-box">
+        <div class="selected-tags-row" id="editorSelectedSports"></div>
+        <div class="tag-checkbox-grid" id="editorSportsChecklist"></div>
+        <div class="custom-tag-row">
+          <input type="text" id="customSportInput" placeholder="Add another sport (e.g., Archery, Rowing)..." />
+          <button type="button" class="soft-green" onclick="addCustomSportTag()">+ Add</button>
+        </div>
+      </div>
     </div>
+
+    <!-- Multi-Select Category / Role Tagging -->
     <div class="form-group">
-      <label>Sport(s) (comma-separated, e.g., Hockey, Athletics)</label>
-      <input type="text" id="artSport" placeholder="Hockey" />
+      <label>Category / Role — Multi-Select Tags</label>
+      <div class="tag-picker-box">
+        <div class="tag-checkbox-grid" id="editorCategoriesChecklist" style="max-height:110px;"></div>
+      </div>
     </div>
+
+    <!-- Multi-Select Milestones & Awards Tagging -->
     <div class="form-group">
-      <label>Village / Okka / Hometown (English)</label>
-      <input type="text" id="artOrigin" placeholder="e.g., Ponnampet / Cheppudira" />
+      <label>Milestones & Major Awards — Multi-Select Tags</label>
+      <div class="tag-picker-box">
+        <div class="selected-tags-row" id="editorSelectedMilestones"></div>
+        <div class="tag-checkbox-grid" id="editorMilestonesChecklist"></div>
+      </div>
     </div>
-    <div class="form-group">
-      <label>ಗ್ರಾಮ / ಒಕ್ಕ (ಕನ್ನಡ - Optional)</label>
-      <input type="text" id="artOriginKn" placeholder="ಉದಾ: ಪೊನ್ನಂಪೇಟೆ / ಚೆಪ್ಪುಡೀರ" />
+
+    <div class="form-row-2">
+      <div class="form-group">
+        <label>Village / Okka / Hometown (English)</label>
+        <input type="text" id="artOrigin" placeholder="e.g., Konanakatte / Ajjikuttira" />
+      </div>
+      <div class="form-group">
+        <label>ಗ್ರಾಮ / ಒಕ್ಕ (ಕನ್ನಡ - Optional)</label>
+        <input type="text" id="artOriginKn" placeholder="ಉದಾ: ಕೊಣನಕಟ್ಟೆ / ಅಜ್ಜಿಕುಟ್ಟೀರ" />
+      </div>
     </div>
-    <div class="form-group">
-      <label>Achievements & Awards (English — e.g., Olympian, Arjuna Award, Ekalavya Award, Padma Shri, World Cup)</label>
-      <input type="text" id="artAchievements" placeholder="e.g., 1996 Atlanta Olympian, Arjuna Awardee, Ekalavya Award" />
+
+    <div class="form-row-2">
+      <div class="form-group">
+        <label>Detailed Honours / Years (English - Infobox)</label>
+        <input type="text" id="artAchievements" placeholder="e.g., 1996 Olympian, Arjuna Award (2000), Ekalavya Award" />
+      </div>
+      <div class="form-group">
+        <label>ಸಾಧನೆಗಳು ಮತ್ತು ಪ್ರಶಸ್ತಿಗಳು (ಕನ್ನಡ - Optional)</label>
+        <input type="text" id="artAchievementsKn" placeholder="ಉದಾ: ಒಲಿಂಪಿಯನ್, ಅರ್ಜುನ ಪ್ರಶಸ್ತಿ, ಏಕಲವ್ಯ ಪ್ರಶಸ್ತಿ" />
+      </div>
     </div>
-    <div class="form-group">
-      <label>ಸಾಧನೆಗಳು ಮತ್ತು ಪ್ರಶಸ್ತಿಗಳು (ಕನ್ನಡ - Optional)</label>
-      <input type="text" id="artAchievementsKn" placeholder="ಉದಾ: ಒಲಿಂಪಿಯನ್, ಅರ್ಜುನ ಪ್ರಶಸ್ತಿ, ಏಕಲವ್ಯ ಪ್ರಶಸ್ತಿ" />
-    </div>
+
     <div class="form-group">
       <label>Photo Upload (Cloudinary Free Tier — No Billing Required)</label>
       <input type="file" id="artPhotoFile" accept="image/*" />
-      <small style="color:var(--muted);">Or paste direct image URL below:</small>
+      <small style="color:var(--muted); display:block; margin-top:4px;">Or paste direct image URL below:</small>
       <input type="url" id="artPhotoUrl" placeholder="https://res.cloudinary.com/..." style="margin-top:4px;" />
     </div>
+
     <div class="form-group">
       <label>Biography / Content (English) *</label>
       <textarea id="artBodyEn" rows="6"></textarea>
@@ -675,6 +1493,7 @@
       <label>ಜೀವನ ಚರಿತ್ರೆ / ಲೇಖನ (ಕನ್ನಡ)</label>
       <textarea id="artBodyKn" rows="6"></textarea>
     </div>
+
     <div class="modal-actions">
       <button onclick="closeModal('editorModal')">Cancel</button>
       <button class="primary" id="saveArticleBtn" onclick="saveArticle()">Save Article</button>
@@ -686,7 +1505,7 @@
 <div class="modal-backdrop" id="submitModal">
   <div class="modal">
     <h3 data-i18n="submitModalTitle">Submit an Athlete / Sports Personality</h3>
-    <p style="font-size:0.86rem; color:var(--muted);" data-i18n="submitModalDesc">
+    <p style="font-size:0.86rem; color:var(--muted); margin-top:0;" data-i18n="submitModalDesc">
       Submissions are reviewed by our editorial team before publishing.
     </p>
     <div class="form-group">
@@ -694,11 +1513,11 @@
       <input type="text" id="subName" />
     </div>
     <div class="form-group">
-      <label data-i18n="subSportLabel">Sport & Village / Okka *</label>
-      <input type="text" id="subSport" placeholder="e.g., Hockey - Virajpet" />
+      <label data-i18n="subSportLabel">Sport(s) & Village / Okka *</label>
+      <input type="text" id="subSport" placeholder="e.g., Hockey, Athletics - Ponnampet" />
     </div>
     <div class="form-group">
-      <label data-i18n="subDetailsLabel">Key Achievements & Biography *</label>
+      <label data-i18n="subDetailsLabel">Key Achievements, Awards & Biography *</label>
       <textarea id="subDetails" rows="5"></textarea>
     </div>
     <div class="form-group">
@@ -725,15 +1544,16 @@
 
 <script>
   // =========================================================================
-  // 1. FIREBASE CONFIGURATION (Replace with your rotated Firebase Web App keys)
+  // 1. FIREBASE CONFIGURATION (Kodagu SportsPedia)
   // =========================================================================
   const firebaseConfig = {
-    apiKey: "YOUR_FIREBASE_API_KEY",
-    authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
-    projectId: "YOUR_PROJECT_ID",
-    storageBucket: "YOUR_PROJECT_ID.appspot.com",
-    messagingSenderId: "YOUR_SENDER_ID",
-    appId: "YOUR_APP_ID"
+    apiKey: "AIzaSyBvv6YY9jR8EdAWEWpeTar9iWzl7AcQPyc",
+    authDomain: "kodagu-sportspedia.firebaseapp.com",
+    projectId: "kodagu-sportspedia",
+    storageBucket: "kodagu-sportspedia.firebasestorage.app",
+    messagingSenderId: "85635912036",
+    appId: "1:85635912036:web:f0571d8b5700db1eb82a71",
+    measurementId: "G-4LV4DNNBVJ"
   };
 
   // =========================================================================
@@ -742,7 +1562,6 @@
   const CLOUDINARY_CLOUD_NAME = "o7lp0mxs";
   const CLOUDINARY_UPLOAD_PRESET = "kodagu_unsigned";
 
-  // Authorized Editorial Admin emails
   const ADMIN_EMAILS = [
     "objectidexcaliber1981@gmail.com"
   ];
@@ -751,81 +1570,141 @@
   const auth = firebase.auth();
   const db = firebase.firestore();
 
-  // Default Bilingual Welcome Banners
-  const DEFAULT_BANNER_EN = "Welcome to <strong>Kodagu SportsPedia</strong> — documenting Kodagu's Olympians, World Cup medalists, athletes, coaches, umpires, and grassroots sporting history.";
-  const DEFAULT_BANNER_KN = "<strong>ಕೊಡಗು ಸ್ಪೋರ್ಟ್ಸ್‌ಪೀಡಿಯಾ</strong>ಗೆ ಸ್ವಾಗತ — ಕೊಡಗಿನ ಒಲಿಂಪಿಯನ್ನರು, ವಿಶ್ವಕಪ್ ಪದಕ ವಿಜೇತರು, ಕ್ರೀಡಾಪಟುಗಳು, ತರಬೇತುದಾರರು, ಅಂಪೈರ್‌ಗಳು ಮತ್ತು ಗ್ರಾಮೀಣ ಕ್ರೀಡಾ ಇತಿಹಾಸವನ್ನು ದಾಖಲಿಸುವ ಡಿಜಿಟಲ್ ವಿಶ್ವಕೋಶ.";
+  // =========================================================================
+  // 3. STANDARDIZED SPORTS, MILESTONES & CATEGORIES (BILINGUAL EN + KN)
+  // =========================================================================
+  const STANDARD_SPORTS = [
+    "Hockey", "Athletics", "Golf", "Badminton", "Football", "Cricket",
+    "Basketball", "Boxing", "Equestrian", "Jockey", "Karate", "Shooting",
+    "Mountaineering", "Volleyball", "Tennis", "Weightlifting",
+    "Swimming", "Wrestling", "Kabaddi", "Table Tennis", "Kodava Family Hockey"
+  ];
 
-  let bannerData = {
-    en: DEFAULT_BANNER_EN,
-    kn: DEFAULT_BANNER_KN
+  const SPORT_LABELS_KN = {
+    "hockey": "ಹಾಕಿ",
+    "athletics": "ಅಥ್ಲೆಟಿಕ್ಸ್",
+    "golf": "ಗಾಲ್ಫ್",
+    "badminton": "ಬ್ಯಾಡ್ಮಿಂಟನ್",
+    "football": "ಫುಟ್‌ಬಾಲ್",
+    "cricket": "ಕ್ರಿಕೆಟ್",
+    "basketball": "ಬಾಸ್ಕೆಟ್‌ಬಾಲ್",
+    "boxing": "ಬಾಕ್ಸಿಂಗ್",
+    "equestrian": "ಅಶ್ವಾರೋಹಣ (Equestrian)",
+    "jockey": "ಜಾಕಿ (Jockey)",
+    "karate": "ಕರಾಟೆ",
+    "shooting": "ಶೂಟಿಂಗ್",
+    "mountaineering": "ಪರ್ವತಾರೋಹಣ",
+    "volleyball": "ವಾಲಿಬಾಲ್",
+    "tennis": "ಟೆನಿಸ್",
+    "weightlifting": "ವೇಟ್‌ಲಿಫ್ಟಿಂಗ್",
+    "swimming": "ಈಜು",
+    "wrestling": "ಕುಸ್ತಿ",
+    "kabaddi": "ಕಬಡ್ಡಿ",
+    "table tennis": "ಟೇಬಲ್ ಟೆನಿಸ್",
+    "kodava family hockey": "ಕೊಡವ ಕೌಟುಂಬಿಕ ಹಾಕಿ"
   };
 
-  // State
+  const MILESTONE_RULES = [
+    { key: "olympian", en: "Olympian", kn: "ಒಲಿಂಪಿಯನ್", patterns: ["olympi", "ಒಲಿಂಪಿಕ್", "ಒಲಿಂಪಿಯನ್"] },
+    { key: "world_cup", en: "World Cup", kn: "ವಿಶ್ವಕಪ್", patterns: ["world cup", "ವಿಶ್ವಕಪ್"] },
+    { key: "asian_games", en: "Asian Games", kn: "ಏಷ್ಯನ್ ಗೇಮ್ಸ್", patterns: ["asian games", "asiad", "ಏಷ್ಯನ್ ಗೇಮ್ಸ್"] },
+    { key: "commonwealth", en: "Commonwealth Games", kn: "ಕಾಮನ್‌ವೆಲ್ತ್ ಗೇಮ್ಸ್", patterns: ["commonwealth", "ಕಾಮನ್‌ವೆಲ್ತ್", "ಕಾಮನ್ವೆಲ್ತ್"] },
+    { key: "khel_ratna", en: "Major Dhyan Chand Khel Ratna", kn: "ಮೇಜರ್ ಧ್ಯಾನ್ ಚಂದ್ ಖೇಲ್ ರತ್ನ", patterns: ["khel ratna", "ಖೇಲ್ ರತ್ನ"] },
+    { key: "padma", en: "Padma Awardee", kn: "ಪದ್ಮ ಪ್ರಶಸ್ತಿ", patterns: ["padma shri", "padmashree", "padma bhushan", "padma vibhushan", "ಪದ್ಮಶ್ರೀ", "ಪದ್ಮ ಭೂಷಣ", "ಪದ್ಮ ವಿಭೂಷಣ"] },
+    { key: "arjuna", en: "Arjuna Awardee", kn: "ಅರ್ಜುನ ಪ್ರಶಸ್ತಿ", patterns: ["arjuna", "ಅರ್ಜುನ"] },
+    { key: "dronacharya", en: "Dronacharya Awardee", kn: "ದ್ರೋಣಾಚಾರ್ಯ ಪ್ರಶಸ್ತಿ", patterns: ["dronacharya", "ದ್ರೋಣಾಚಾರ್ಯ"] },
+    { key: "dhyan_chand_award", en: "Dhyan Chand Award", kn: "ಧ್ಯಾನ್ ಚಂದ್ ಪ್ರಶಸ್ತಿ", patterns: ["dhyan chand award", "ಧ್ಯಾನ್ ಚಂದ್ ಪ್ರಶಸ್ತಿ"] },
+    { key: "ekalavya", en: "Ekalavya Awardee", kn: "ಏಕಲವ್ಯ ಪ್ರಶಸ್ತಿ", patterns: ["ekalavya", "eklavya", "ಏಕಲವ್ಯ"] },
+    { key: "kreeda_ratna", en: "Karnataka Kreeda Ratna", kn: "ಕರ್ನಾಟಕ ಕ್ರೀಡಾರತ್ನ", patterns: ["kreeda ratna", "krida ratna", "ಕ್ರೀಡಾರತ್ನ", "ಕ್ರೀಡಾ ರತ್ನ"] },
+    { key: "rajyotsava", en: "Karnataka Rajyotsava Award", kn: "ಕರ್ನಾಟಕ ರಾಜ್ಯೋತ್ಸವ ಪ್ರಶಸ್ತಿ", patterns: ["rajyotsava", "ರಾಜ್ಯೋತ್ಸವ"] },
+    { key: "international", en: "International Player", kn: "ಅಂತರರಾಷ್ಟ್ರೀಯ ಆಟಗಾರ", patterns: ["international", "represented india", "indian team", "ಅಂತರರಾಷ್ಟ್ರೀಯ", "ಭಾರತ ತಂಡ"] },
+    { key: "national", en: "National Player / Medalist", kn: "ರಾಷ್ಟ್ರೀಯ ಆಟಗಾರ", patterns: ["national", "nationals", "senior national", "junior national", "ರಾಷ್ಟ್ರೀಯ"] },
+    { key: "state", en: "State Player / Medalist", kn: "ರಾಜ್ಯ ಮಟ್ಟದ ಆಟಗಾರ", patterns: ["karnataka state", "state level", "state team", "ರಾಜ್ಯ ಮಟ್ಟ", "ಕರ್ನಾಟಕ ತಂಡ"] }
+  ];
+
+  const CATEGORY_RULES = [
+    { key: "player", en: "Player / Athlete", kn: "ಕ್ರೀಡಾಪಟು", patterns: [] },
+    { key: "coach", en: "Coach", kn: "ತರಬೇತುದಾರ", patterns: ["coach", "ತರಬೇತುದಾರ"] },
+    { key: "umpire", en: "Umpire / Referee", kn: "ಅಂಪೈರ್ / ರೆಫರಿ", patterns: ["umpire", "referee", "ಅಂಪೈರ್", "ರೆಫರಿ"] },
+    { key: "commentator", en: "Commentator / Analyst", kn: "ವೀಕ್ಷಕ ವಿವರಣೆಕಾರ", patterns: ["commentator", "analyst", "ವೀಕ್ಷಕ ವಿವರಣೆ"] },
+    { key: "tournament", en: "Tournament / Heritage", kn: "ಪಂದ್ಯಾವಳಿ / ಇತಿಹಾಸ", patterns: ["tournament", "cup", "festival", "ಪಂದ್ಯಾವಳಿ", "ಕಪ್"] }
+  ];
+
+  const DEFAULT_BANNER_EN = "From the misty hills of Kodagu to Olympic arenas and national podiums, explore the inspiring biographies of our district's finest players, athletes, coaches, and umpires.";
+  const DEFAULT_BANNER_KN = "ಕೊಡಗಿನ ಮಂಜಿನ ಬೆಟ್ಟಗಳಿಂದ ಒಲಿಂಪಿಕ್ ಮೈದಾನಗಳು ಮತ್ತು ರಾಷ್ಟ್ರೀಯ ವೇದಿಕೆಗಳವರೆಗೆ — ನಮ್ಮ ಜಿಲ್ಲೆಯ ಶ್ರೇಷ್ಠ ಕ್ರೀಡಾಪಟುಗಳು, ತರಬೇತುದಾರರು ಮತ್ತು ಅಂಪೈರ್‌ಗಳ ಸ್ಫೂರ್ತಿದಾಯಕ ಜೀವನ ಚರಿತ್ರೆಗಳನ್ನು ಅನ್ವೇಷಿಸಿ.";
+
+  let bannerData = { en: DEFAULT_BANNER_EN, kn: DEFAULT_BANNER_KN };
+
+  // =========================================================================
+  // 4. APPLICATION STATE
+  // =========================================================================
   let allArticles = [];
   let currentLang = localStorage.getItem("ksp_lang") || "en";
   let bookmarks = JSON.parse(localStorage.getItem("ksp_bookmarks") || "[]");
   let showOnlyBookmarks = false;
-  let browseAllMode = false;
+  let showAllRecent = false;
   let currentUser = null;
   let isAdmin = false;
   let activeArticleId = null;
 
-  // Complete UI Dictionary (English + ಕನ್ನಡ)
+  // Excel-style multi-select state
+  let selectedSports = new Set();
+  let selectedMilestones = new Set();
+  let selectedCategories = new Set();
+
+  // Admin editor tag selection state
+  let editorSportsSet = new Set();
+  let editorMilestonesSet = new Set();
+  let editorCategoriesSet = new Set();
+
   const i18n = {
     en: {
       siteTitle: "Kodagu SportsPedia",
-      siteSubtitle: "The Free Encyclopedia of Kodagu Sports Heritage",
+      siteSubtitle: "The Sports Biography Encyclopedia Of Kodagu",
+      navHome: "Home",
+      navRandom: "Random",
       saved: "Saved",
-      submitAthlete: "+ Submit an Athlete",
       readerSignIn: "Reader Sign In",
       signOut: "Sign Out",
       admin: "Admin",
+      checkArticleLabel: "Check Article:",
+      selectAthletePlaceholder: "Select an athlete article...",
+      highContrast: "High Contrast",
+      viewDesktop: "Desktop",
+      viewMobile: "Mobile",
+      heroKicker: "KODAGU • A TIMELESS SPORTING LEGACY",
+      heroSubtitle: "A dedicated archive celebrating the journeys, milestones, and sporting spirit of Kodagu's sportspersons.",
+      welcomeHeading: "Welcome to Kodagu SportsPedia – Celebrating the Sporting Pride of Coorg",
+      submitAthlete: "Submit an Athlete",
+      filterHint: "Multi-stage filter — combine Search, Sport(s), Milestones & Role like Excel:",
+      searchPlaceholder: "Search athletes, sports, awards, villages...",
+      selectAll: "Select All",
+      clearGroup: "Clear",
+      clearAllFilters: "Clear All Filters",
+      sportFilterLabel: "Sport(s)",
+      milestoneFilterLabel: "Milestone / Award",
+      categoryFilterLabel: "Role / Category",
+      allLabel: "All",
+      sortNewest: "Sort: Recently Added",
+      sortSport: "Sort: Sport (A–Z)",
+      sortAZ: "Sort: Name (A–Z)",
+      sortZA: "Sort: Name (Z–A)",
+      recentTitle: "Recently Added Sportspersons",
+      filteredTitle: "Matching Articles",
+      savedTitle: "Saved Bookmarks",
+      browseAllText: "Browse All {total} Articles →",
+      showRecentText: "Show Recent Only",
+      statsLine: "{articles} Sportspersons & Stories • {sports} Sports Archived",
+      articlesCountOf: "{shown} of {total} articles",
+      noResults: "No matching articles found. Try clearing one of your Excel filters or broadening your search.",
       back: "Back",
       readMore: "Read →",
       shareLink: "Share Link",
       printPdf: "Print / PDF",
-      bookmarkAdd: "☆ Bookmark",
+      bookmarkAdd: "☆ Save",
       bookmarkSaved: "★ Saved",
-      searchPlaceholder: "Search athletes, awards, tournaments, villages...",
-      allSports: "Select Sport (All)",
-      sportHockey: "Hockey",
-      sportAthletics: "Athletics",
-      sportFootball: "Football",
-      sportCricket: "Cricket",
-      sportBadminton: "Badminton",
-      sportTennis: "Tennis",
-      sportShooting: "Shooting",
-      sportWeightlifting: "Weightlifting",
-      sportFamilyHockey: "Kodava Family Hockey",
-      sportOther: "Other",
-      allMilestones: "Filter by Milestone / Award",
-      msOlympian: "Olympian",
-      msWorldCup: "World Cup",
-      msAsianGames: "Asian Games",
-      msCommonwealth: "Commonwealth Games",
-      msKhelRatna: "Major Dhyan Chand Khel Ratna",
-      msPadma: "Padma Shri / Padma Award",
-      msArjuna: "Arjuna Award",
-      msDronacharya: "Dronacharya Award",
-      msEkalavya: "Ekalavya Award",
-      msKreedaRatna: "Karnataka Kreeda Ratna",
-      msRajyotsava: "Karnataka Rajyotsava Award",
-      msInternational: "International Representation",
-      msNational: "National Medalist / Player",
-      msState: "State Player / Medalist",
-      msCoachUmpire: "Coach / Umpire",
-      sortNewest: "Sort: Recently Added",
-      sortSport: "Sort: By Sport (A–Z)",
-      sortAZ: "Sort: Name (A–Z)",
-      sortZA: "Sort: Name (Z–A)",
-      clearSelection: "✕ Clear Selection",
-      discoverTitle: "Explore Kodagu's Sporting Legacy",
-      discoverDesc: "Search by athlete name or village above, or select a Sport or Award from the dropdowns to explore biographies tailored to your interest.",
-      browseAllBtn: "Browse All Articles",
-      archiveReady: "Archive ready: {total} biographies documented",
-      showingCount: "Showing {shown} matching article(s)",
-      noResults: "No matching articles found. Try another sport, award, or search keyword.",
-      infoSport: "Sport",
+      infoSport: "Sport(s)",
+      infoCategory: "Category / Role",
       infoOrigin: "Hometown / Okka",
       infoHonours: "Awards & Honours",
       fallbackToEn: "Kannada translation is not added for this article yet. Showing English version.",
@@ -833,7 +1712,7 @@
       footerCopy: "© {year} Kodagu SportsPedia (ಕೊಡಗು ಸ್ಪೋರ್ಟ್ಸ್‌ಪೀಡಿಯಾ). All rights reserved.",
       footerTagline: "Preserving the sporting legacy of Kodagu, Karnataka.",
       readerModalTitle: "Reader Sign In (Optional)",
-      readerModalDesc: "Sign in to sync your saved bookmarks across devices and track your athlete submissions. Guests can browse freely without signing in.",
+      readerModalDesc: "Sign in to sync your saved bookmarks across devices. Visitors can browse freely without signing in.",
       continueGoogle: "Continue with Google",
       emailLabel: "Email",
       passwordLabel: "Password",
@@ -843,65 +1722,58 @@
       submitModalTitle: "Submit an Athlete / Sports Personality",
       submitModalDesc: "Submissions are reviewed by our editorial team before publishing.",
       subNameLabel: "Athlete Full Name *",
-      subSportLabel: "Sport & Village / Okka *",
-      subDetailsLabel: "Key Achievements & Biography *",
+      subSportLabel: "Sport(s) & Village / Okka *",
+      subDetailsLabel: "Key Achievements, Awards & Biography *",
       subContactLabel: "Your Name & Contact (Phone/Email)",
       submitBtn: "Submit for Review"
     },
     kn: {
       siteTitle: "ಕೊಡಗು ಸ್ಪೋರ್ಟ್ಸ್‌ಪೀಡಿಯಾ",
-      siteSubtitle: "ಕೊಡಗಿನ ಕ್ರೀಡಾ ಪರಂಪರೆಯ ಮುಕ್ತ ವಿಶ್ವಕೋಶ",
+      siteSubtitle: "ಕೊಡಗಿನ ಕ್ರೀಡಾ ಜೀವನ ಚರಿತ್ರೆಗಳ ವಿಶ್ವಕೋಶ",
+      navHome: "ಮುಖಪುಟ",
+      navRandom: "ಯಾದೃಚ್ಛಿಕ",
       saved: "ಉಳಿಸಿದವು",
-      submitAthlete: "+ ಕ್ರೀಡಾಪಟುವನ್ನು ಸೇರಿಸಿ",
       readerSignIn: "ಓದುಗರ ಲಾಗಿನ್",
       signOut: "ಲಾಗ್ ಔಟ್",
       admin: "ನಿರ್ವಾಹಕ",
+      checkArticleLabel: "ಲೇಖನ ಆಯ್ಕೆ:",
+      selectAthletePlaceholder: "ಕ್ರೀಡಾಪಟುವಿನ ಲೇಖನವನ್ನು ಆಯ್ಕೆಮಾಡಿ...",
+      highContrast: "ಹೆಚ್ಚಿನ ಕಾಂಟ್ರಾಸ್ಟ್",
+      viewDesktop: "ಡೆಸ್ಕ್‌ಟಾಪ್",
+      viewMobile: "ಮೊಬೈಲ್",
+      heroKicker: "ಕೊಡಗು • ಅಜರಾಮರ ಕ್ರೀಡಾ ಪರಂಪರೆ",
+      heroSubtitle: "ಕೊಡಗಿನ ಕ್ರೀಡಾಪಟುಗಳ ಪಯಣ, ಮೈಲಿಗಲ್ಲುಗಳು ಮತ್ತು ಕ್ರೀಡಾ ಸ್ಫೂರ್ತಿಯನ್ನು ಆಚರಿಸುವ ಡಿಜಿಟಲ್ ಸಂಗ್ರಹ.",
+      welcomeHeading: "ಕೊಡಗು ಸ್ಪೋರ್ಟ್ಸ್‌ಪೀಡಿಯಾಗೆ ಸ್ವಾಗತ – ಕೊಡಗಿನ ಕ್ರೀಡಾ ಹೆಮ್ಮೆಯ ಆಚರಣೆ",
+      submitAthlete: "ಕ್ರೀಡಾಪಟುವನ್ನು ಸೇರಿಸಿ",
+      filterHint: "ಬಹು-ಹಂತದ ಫಿಲ್ಟರ್ — ಹುಡುಕಾಟ, ಕ್ರೀಡೆ, ಪ್ರಶಸ್ತಿ ಮತ್ತು ಪಾತ್ರವನ್ನು ಒಟ್ಟಿಗೆ ಆಯ್ಕೆಮಾಡಿ:",
+      searchPlaceholder: "ಕ್ರೀಡಾಪಟುಗಳು, ಕ್ರೀಡೆ, ಪ್ರಶಸ್ತಿ, ಗ್ರಾಮಗಳನ್ನು ಹುಡುಕಿ...",
+      selectAll: "ಎಲ್ಲಾ ಆಯ್ಕೆ",
+      clearGroup: "ತೆರವುಗೊಳಿಸಿ",
+      clearAllFilters: "ಎಲ್ಲಾ ಫಿಲ್ಟರ್ ತೆರವುಗೊಳಿಸಿ",
+      sportFilterLabel: "ಕ್ರೀಡೆ(ಗಳು)",
+      milestoneFilterLabel: "ಪ್ರಶಸ್ತಿ / ಮೈಲಿಗಲ್ಲು",
+      categoryFilterLabel: "ವಿಭಾಗ / ಪಾತ್ರ",
+      allLabel: "ಎಲ್ಲಾ",
+      sortNewest: "ವಿಂಗಡಣೆ: ಇತ್ತೀಚಿನವು",
+      sortSport: "ವಿಂಗಡಣೆ: ಕ್ರೀಡೆ (A–Z)",
+      sortAZ: "ವಿಂಗಡಣೆ: ಹೆಸರು (A–Z)",
+      sortZA: "ವಿಂಗಡಣೆ: ಹೆಸರು (Z–A)",
+      recentTitle: "ಇತ್ತೀಚೆಗೆ ಸೇರಿಸಿದ ಕ್ರೀಡಾಪಟುಗಳು",
+      filteredTitle: "ಹೊಂದಾಣಿಕೆಯ ಲೇಖನಗಳು",
+      savedTitle: "ಉಳಿಸಿದ ಲೇಖನಗಳು",
+      browseAllText: "ಎಲ್ಲಾ {total} ಲೇಖನಗಳನ್ನು ನೋಡಿ →",
+      showRecentText: "ಇತ್ತೀಚಿನವು ಮಾತ್ರ ತೋರಿಸಿ",
+      statsLine: "{articles} ಕ್ರೀಡಾಪಟುಗಳು ಮತ್ತು ಲೇಖನಗಳು • {sports} ಕ್ರೀಡೆಗಳು ದಾಖಲಾಗಿವೆ",
+      articlesCountOf: "{total} ರಲ್ಲಿ {shown} ಲೇಖನಗಳು",
+      noResults: "ಯಾವುದೇ ಲೇಖನಗಳು ಕಂಡುಬಂದಿಲ್ಲ. ಕೆಲವು ಫಿಲ್ಟರ್‌ಗಳನ್ನು ತೆರವುಗೊಳಿಸಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
       back: "ಹಿಂದಕ್ಕೆ",
       readMore: "ಓದಿ →",
       shareLink: "ಲಿಂಕ್ ಹಂಚಿಕೊಳ್ಳಿ",
       printPdf: "ಮುದ್ರಿಸಿ / PDF",
       bookmarkAdd: "☆ ಉಳಿಸಿ",
       bookmarkSaved: "★ ಉಳಿಸಲಾಗಿದೆ",
-      searchPlaceholder: "ಕ್ರೀಡಾಪಟುಗಳು, ಪ್ರಶಸ್ತಿಗಳು, ಪಂದ್ಯಾವಳಿಗಳು, ಗ್ರಾಮಗಳನ್ನು ಹುಡುಕಿ...",
-      allSports: "ಕ್ರೀಡೆ ಆಯ್ಕೆಮಾಡಿ (ಎಲ್ಲಾ)",
-      sportHockey: "ಹಾಕಿ (Hockey)",
-      sportAthletics: "ಅಥ್ಲೆಟಿಕ್ಸ್ (Athletics)",
-      sportFootball: "ಫುಟ್‌ಬಾಲ್ (Football)",
-      sportCricket: "ಕ್ರಿಕೆಟ್ (Cricket)",
-      sportBadminton: "ಬ್ಯಾಡ್ಮಿಂಟನ್ (Badminton)",
-      sportTennis: "ಟೆನಿಸ್ (Tennis)",
-      sportShooting: "ಶೂಟಿಂಗ್ (Shooting)",
-      sportWeightlifting: "ವೇಟ್‌ಲಿಫ್ಟಿಂಗ್ (Weightlifting)",
-      sportFamilyHockey: "ಕೊಡವ ಕೌಟುಂಬಿಕ ಹಾಕಿ",
-      sportOther: "ಇತರೆ",
-      allMilestones: "ಮೈಲಿಗಲ್ಲು / ಪ್ರಶಸ್ತಿ ಫಿಲ್ಟರ್",
-      msOlympian: "ಒಲಿಂಪಿಯನ್ (Olympian)",
-      msWorldCup: "ವಿಶ್ವಕಪ್ (World Cup)",
-      msAsianGames: "ಏಷ್ಯನ್ ಗೇಮ್ಸ್ (Asian Games)",
-      msCommonwealth: "ಕಾಮನ್‌ವೆಲ್ತ್ ಗೇಮ್ಸ್ (Commonwealth)",
-      msKhelRatna: "ಮೇಜರ್ ಧ್ಯಾನ್ ಚಂದ್ ಖೇಲ್ ರತ್ನ",
-      msPadma: "ಪದ್ಮಶ್ರೀ / ಪದ್ಮ ಪ್ರಶಸ್ತಿ",
-      msArjuna: "ಅರ್ಜುನ ಪ್ರಶಸ್ತಿ (Arjuna Award)",
-      msDronacharya: "ದ್ರೋಣಾಚಾರ್ಯ ಪ್ರಶಸ್ತಿ",
-      msEkalavya: "ಏಕಲವ್ಯ ಪ್ರಶಸ್ತಿ (Ekalavya Award)",
-      msKreedaRatna: "ಕರ್ನಾಟಕ ಕ್ರೀಡಾರತ್ನ ಪ್ರಶಸ್ತಿ",
-      msRajyotsava: "ಕರ್ನಾಟಕ ರಾಜ್ಯೋತ್ಸವ ಪ್ರಶಸ್ತಿ",
-      msInternational: "ಅಂತರರಾಷ್ಟ್ರೀಯ ಪ್ರತಿನಿಧಿ",
-      msNational: "ರಾಷ್ಟ್ರೀಯ ಪದಕ ವಿಜೇತರು / ಆಟಗಾರ",
-      msState: "ರಾಜ್ಯ ಮಟ್ಟದ ಆಟಗಾರ",
-      msCoachUmpire: "ತರಬೇತುದಾರರು / ಅಂಪೈರ್",
-      sortNewest: "ವಿಂಗಡಣೆ: ಇತ್ತೀಚೆಗೆ ಸೇರಿಸಿದವು",
-      sortSport: "ವಿಂಗಡಣೆ: ಕ್ರೀಡೆಯ ಪ್ರಕಾರ (A–Z)",
-      sortAZ: "ವಿಂಗಡಣೆ: ಹೆಸರು (A–Z)",
-      sortZA: "ವಿಂಗಡಣೆ: ಹೆಸರು (Z–A)",
-      clearSelection: "✕ ಆಯ್ಕೆ ತೆರವುಗೊಳಿಸಿ",
-      discoverTitle: "ಕೊಡಗಿನ ಕ್ರೀಡಾ ಪರಂಪರೆಯನ್ನು ಅನ್ವೇಷಿಸಿ",
-      discoverDesc: "ನಿಮ್ಮ ಆಸಕ್ತಿಗೆ ತಕ್ಕಂತೆ ಲೇಖನಗಳನ್ನು ಓದಲು ಮೇಲೆ ಕ್ರೀಡಾಪಟುವಿನ ಹೆಸರನ್ನು ಹುಡುಕಿ, ಅಥವಾ ಕ್ರೀಡೆ ಅಥವಾ ಪ್ರಶಸ್ತಿಯನ್ನು ಆಯ್ಕೆಮಾಡಿ.",
-      browseAllBtn: "ಎಲ್ಲಾ ಲೇಖನಗಳನ್ನು ನೋಡಿ",
-      archiveReady: "ಒಟ್ಟು {total} ಕ್ರೀಡಾ ಜೀವನ ಚರಿತ್ರೆಗಳು ಲಭ್ಯವಿವೆ",
-      showingCount: "{shown} ಹೊಂದಾಣಿಕೆಯ ಲೇಖನ(ಗಳು) ತೋರಿಸಲಾಗುತ್ತಿದೆ",
-      noResults: "ಯಾವುದೇ ಲೇಖನಗಳು ಕಂಡುಬಂದಿಲ್ಲ. ಬೇರೆ ಕ್ರೀಡೆ, ಪ್ರಶಸ್ತಿ ಅಥವಾ ಹೆಸರನ್ನು ಹುಡುಕಿ.",
-      infoSport: "ಕ್ರೀಡೆ",
+      infoSport: "ಕ್ರೀಡೆ(ಗಳು)",
+      infoCategory: "ವಿಭಾಗ / ಪಾತ್ರ",
       infoOrigin: "ಗ್ರಾಮ / ಒಕ್ಕ",
       infoHonours: "ಪ್ರಶಸ್ತಿ ಮತ್ತು ಗೌರವಗಳು",
       fallbackToEn: "ಈ ಲೇಖನಕ್ಕೆ ಕನ್ನಡ ಅನುವಾದ ಇನ್ನೂ ಲಭ್ಯವಿಲ್ಲ. ಇಂಗ್ಲಿಷ್ ಆವೃತ್ತಿಯನ್ನು ತೋರಿಸಲಾಗುತ್ತಿದೆ.",
@@ -909,93 +1781,217 @@
       footerCopy: "© {year} ಕೊಡಗು ಸ್ಪೋರ್ಟ್ಸ್‌ಪೀಡಿಯಾ (Kodagu SportsPedia). ಎಲ್ಲಾ ಹಕ್ಕುಗಳನ್ನು ಕಾಯ್ದಿರಿಸಲಾಗಿದೆ.",
       footerTagline: "ಕೊಡಗಿನ ಕ್ರೀಡಾ ಪರಂಪರೆಯನ್ನು ಸಂರಕ್ಷಿಸುವ ಪ್ರಯತ್ನ.",
       readerModalTitle: "ಓದುಗರ ಲಾಗಿನ್ (ಐಚ್ಛಿಕ)",
-      readerModalDesc: "ನಿಮ್ಮ ಉಳಿಸಿದ ಲೇಖನಗಳನ್ನು ಎಲ್ಲಾ ಸಾಧನಗಳಲ್ಲಿ ಸಿಂಕ್ ಮಾಡಲು ಸೈನ್ ಇನ್ ಮಾಡಿ. ಅತಿಥಿಗಳು ಲಾಗಿನ್ ಆಗದೆಯೂ ಉಚಿತವಾಗಿ ಓದಬಹುದು.",
+      readerModalDesc: "ನಿಮ್ಮ ಉಳಿಸಿದ ಲೇಖನಗಳನ್ನು ಎಲ್ಲಾ ಸಾಧನಗಳಲ್ಲಿ ಸಿಂಕ್ ಮಾಡಲು ಸೈನ್ ಇನ್ ಮಾಡಿ.",
       continueGoogle: "Google ಮೂಲಕ ಮುಂದುವರಿಯಿರಿ",
-      emailLabel: "ಇಮೇಲ್ (Email)",
-      passwordLabel: "ಪಾಸ್‌ವರ್ಡ್ (Password)",
+      emailLabel: "ಇಮೇಲ್",
+      passwordLabel: "ಪಾಸ್‌ವರ್ಡ್",
       cancel: "ರದ್ದುಮಾಡಿ",
       createAccount: "ಖಾತೆ ತೆರೆಯಿರಿ",
       signIn: "ಸೈನ್ ಇನ್",
       submitModalTitle: "ಕ್ರೀಡಾಪಟುವಿನ ಮಾಹಿತಿ ಕಳುಹಿಸಿ",
       submitModalDesc: "ಪ್ರಕಟಿಸುವ ಮೊದಲು ನಮ್ಮ ಸಂಪಾದಕೀಯ ತಂಡವು ಮಾಹಿತಿಯನ್ನು ಪರಿಶೀಲಿಸುತ್ತದೆ.",
       subNameLabel: "ಕ್ರೀಡಾಪಟುವಿನ ಪೂರ್ಣ ಹೆಸರು *",
-      subSportLabel: "ಕ್ರೀಡೆ ಮತ್ತು ಗ್ರಾಮ / ಒಕ್ಕ *",
-      subDetailsLabel: "ಪ್ರಮುಖ ಸಾಧನೆಗಳು ಮತ್ತು ಜೀವನ ಚರಿತ್ರೆ *",
+      subSportLabel: "ಕ್ರೀಡೆ(ಗಳು) ಮತ್ತು ಗ್ರಾಮ / ಒಕ್ಕ *",
+      subDetailsLabel: "ಪ್ರಮುಖ ಸಾಧನೆಗಳು, ಪ್ರಶಸ್ತಿಗಳು ಮತ್ತು ಜೀವನ ಚರಿತ್ರೆ *",
       subContactLabel: "ನಿಮ್ಮ ಹೆಸರು ಮತ್ತು ಸಂಪರ್ಕ (ಫೋನ್/ಇಮೇಲ್)",
       submitBtn: "ಪರಿಶೀಲನೆಗೆ ಕಳುಹಿಸಿ"
     }
   };
 
-  // Milestone / Award Rules (Keywords in English + Kannada -> Bilingual Badge Labels)
-  const MILESTONE_RULES = [
-    { key: "olympian", en: "Olympian", kn: "ಒಲಿಂಪಿಯನ್", patterns: ["olympi", "ಒಲಿಂಪಿಕ್", "ಒಲಿಂಪಿಯನ್"] },
-    { key: "world_cup", en: "World Cup", kn: "ವಿಶ್ವಕಪ್", patterns: ["world cup", "ವಿಶ್ವಕಪ್"] },
-    { key: "asian_games", en: "Asian Games", kn: "ಏಷ್ಯನ್ ಗೇಮ್ಸ್", patterns: ["asian games", "asiad", "ಏಷ್ಯನ್ ಗೇಮ್ಸ್"] },
-    { key: "commonwealth", en: "Commonwealth", kn: "ಕಾಮನ್‌ವೆಲ್ತ್", patterns: ["commonwealth", "ಕಾಮನ್‌ವೆಲ್ತ್", "ಕಾಮನ್ವೆಲ್ತ್"] },
-    { key: "khel_ratna", en: "Khel Ratna", kn: "ಖೇಲ್ ರತ್ನ", patterns: ["khel ratna", "ಖೇಲ್ ರತ್ನ"] },
-    { key: "padma", en: "Padma Awardee", kn: "ಪದ್ಮ ಪ್ರಶಸ್ತಿ", patterns: ["padma shri", "padmashree", "padma bhushan", "padma vibhushan", "ಪದ್ಮಶ್ರೀ", "ಪದ್ಮ ಭೂಷಣ", "ಪದ್ಮ ವಿಭೂಷಣ"] },
-    { key: "arjuna", en: "Arjuna Award", kn: "ಅರ್ಜುನ ಪ್ರಶಸ್ತಿ", patterns: ["arjuna", "ಅರ್ಜುನ"] },
-    { key: "dronacharya", en: "Dronacharya Award", kn: "ದ್ರೋಣಾಚಾರ್ಯ ಪ್ರಶಸ್ತಿ", patterns: ["dronacharya", "ದ್ರೋಣಾಚಾರ್ಯ"] },
-    { key: "ekalavya", en: "Ekalavya Award", kn: "ಏಕಲವ್ಯ ಪ್ರಶಸ್ತಿ", patterns: ["ekalavya", "eklavya", "ಏಕಲವ್ಯ"] },
-    { key: "kreeda_ratna", en: "Kreeda Ratna", kn: "ಕ್ರೀಡಾರತ್ನ", patterns: ["kreeda ratna", "krida ratna", "ಕ್ರೀಡಾರತ್ನ", "ಕ್ರೀಡಾ ರತ್ನ"] },
-    { key: "rajyotsava", en: "Rajyotsava Award", kn: "ರಾಜ್ಯೋತ್ಸವ ಪ್ರಶಸ್ತಿ", patterns: ["rajyotsava", "ರಾಜ್ಯೋತ್ಸವ"] },
-    { key: "international", en: "International", kn: "ಅಂತರರಾಷ್ಟ್ರೀಯ", patterns: ["international", "represented india", "indian team", "ಅಂತರರಾಷ್ಟ್ರೀಯ", "ಭಾರತ ತಂಡ"] },
-    { key: "national", en: "National Player", kn: "ರಾಷ್ಟ್ರೀಯ ಆಟಗಾರ", patterns: ["national", "nationals", "senior national", "junior national", "ರಾಷ್ಟ್ರೀಯ"] },
-    { key: "state", en: "State Player", kn: "ರಾಜ್ಯ ಆಟಗಾರ", patterns: ["karnataka state", "state level", "state team", "ರಾಜ್ಯ ಮಟ್ಟ", "ಕರ್ನಾಟಕ ತಂಡ"] },
-    { key: "coach_umpire", en: "Coach / Umpire", kn: "ತರಬೇತುದಾರ / ಅಂಪೈರ್", patterns: ["coach", "umpire", "referee", "ತರಬೇತುದಾರ", "ಅಂಪೈರ್", "ರೆಫರಿ"] }
-  ];
-
-  const SPORT_LABELS_KN = {
-    "hockey": "ಹಾಕಿ",
-    "athletics": "ಅಥ್ಲೆಟಿಕ್ಸ್",
-    "football": "ಫುಟ್‌ಬಾಲ್",
-    "cricket": "ಕ್ರಿಕೆಟ್",
-    "badminton": "ಬ್ಯಾಡ್ಮಿಂಟನ್",
-    "tennis": "ಟೆನಿಸ್",
-    "shooting": "ಶೂಟಿಂಗ್",
-    "weightlifting": "ವೇಟ್‌ಲಿಫ್ಟಿಂಗ್",
-    "kodava family hockey": "ಕೊಡವ ಕೌಟುಂಬಿಕ ಹಾಕಿ"
-  };
-
-  function formatSportLabel(sportStr = "") {
-    if (currentLang !== "kn" || !sportStr) return sportStr;
-    return sportStr
-      .split(",")
-      .map(s => {
-        const clean = s.trim();
-        const mapped = SPORT_LABELS_KN[clean.toLowerCase()];
-        return mapped ? mapped : clean;
-      })
-      .join(", ");
+  // =========================================================================
+  // 5. SMART NORMALIZATION ENGINE (ZERO MIGRATION NEEDED FOR EXISTING 82 DOCS)
+  // =========================================================================
+  function escapeHtml(str = "") {
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
   }
 
-  // Initialize
+  function formatSportLabel(sportName) {
+    if (currentLang !== "kn") return sportName;
+    return SPORT_LABELS_KN[sportName.toLowerCase()] || sportName;
+  }
+
+  function extractSportsTags(art) {
+    // 1. Prefer structured array saved by new multi-select editor
+    if (Array.isArray(art.sports) && art.sports.length > 0) {
+      return Array.from(new Set(art.sports.map(s => s.trim()).filter(Boolean)));
+    }
+
+    const raw = (art.sport || "").trim();
+    if (!raw) return [];
+
+    const found = new Set();
+    const lower = raw.toLowerCase();
+
+    // Handle multi-word and known sports cleanly even when space-separated
+    const knownMatchers = [
+      { label: "Kodava Family Hockey", regex: /kodava\s+family\s+hockey/i },
+      { label: "Table Tennis", regex: /table\s+tennis/i },
+      { label: "Hockey", regex: /\b(field\s+hockey|hockey)\b/i },
+      { label: "Athletics", regex: /\b(athletics|track\s+and\s+field|shot\s+put|high\s+jump|long\s+jump|javelin|sprint)\b/i },
+      { label: "Golf", regex: /\bgolf\b/i },
+      { label: "Badminton", regex: /\bbadminton\b/i },
+      { label: "Football", regex: /\b(football|soccer)\b/i },
+      { label: "Cricket", regex: /\bcricket\b/i },
+      { label: "Basketball", regex: /\bbasketball\b/i },
+      { label: "Boxing", regex: /\bboxing\b/i },
+      { label: "Equestrian", regex: /\bequestrian\b/i },
+      { label: "Jockey", regex: /\bjockey\b/i },
+      { label: "Karate", regex: /\bkarate\b/i },
+      { label: "Shooting", regex: /\b(shooting|rifle|pistol)\b/i },
+      { label: "Mountaineering", regex: /\bmountaineering\b/i },
+      { label: "Volleyball", regex: /\bvolleyball\b/i },
+      { label: "Weightlifting", regex: /\bweight\s*lifting\b/i },
+      { label: "Swimming", regex: /\bswimming\b/i },
+      { label: "Wrestling", regex: /\bwrestling\b/i },
+      { label: "Kabaddi", regex: /\bkabaddi\b/i }
+    ];
+
+    knownMatchers.forEach(m => {
+      if (m.regex.test(raw)) found.add(m.label);
+    });
+
+    // Mobile-safe Tennis check (without matching Table Tennis)
+    if (/\btennis\b/i.test(raw.replace(/table\s+tennis/gi, ""))) {
+      found.add("Tennis");
+    }
+
+    // If none matched (e.g., a rare custom sport like "Archery"), split cleanly excluding pure role words
+    if (found.size === 0 && !/^(commentator|coach|umpire|referee|tournament)$/i.test(lower)) {
+      raw.split(/[,&/]+/).forEach(part => {
+        const cleaned = part
+          .replace(/\(.*?\)/g, "")
+          .replace(/\b(tournament|all-rounder|commentator)\b/gi, "")
+          .trim();
+        if (cleaned) {
+          found.add(cleaned.charAt(0).toUpperCase() + cleaned.slice(1));
+        }
+      });
+    }
+
+    return Array.from(found);
+  }
+
+  function extractCategoryTags(art) {
+    if (Array.isArray(art.categories) && art.categories.length > 0) {
+      return Array.from(new Set(art.categories));
+    }
+    const found = new Set();
+    const sportAndTitle = `${art.sport || ""} ${art.titleEn || ""} ${art.titleKn || ""}`.toLowerCase();
+    const fullText = `${sportAndTitle} ${art.achievements || ""} ${art.achievementsKn || ""} ${art.bodyEn || ""} ${art.bodyKn || ""}`.toLowerCase();
+
+    if (/tournament|ಪಂದ್ಯಾವಳಿ|hockey cup|nad cup/i.test(sportAndTitle)) found.add("tournament");
+    if (/commentator|ವೀಕ್ಷಕ ವಿವರಣೆ/i.test(fullText)) found.add("commentator");
+    if (/\bcoach\b|ತರಬೇತುದಾರ/i.test(fullText)) found.add("coach");
+    if (/\bumpire\b|\breferee\b|ಅಂಪೈರ್|ರೆಫರಿ/i.test(fullText)) found.add("umpire");
+
+    if (!found.has("tournament") && (found.size === 0 || extractSportsTags(art).length > 0)) {
+      found.add("player");
+    }
+    return Array.from(found);
+  }
+
+  function extractMilestoneKeys(art) {
+    const keys = new Set(Array.isArray(art.milestones) ? art.milestones : []);
+    const searchable = `${art.achievements || ""} ${art.achievementsKn || ""} ${art.bodyEn || ""} ${art.bodyKn || ""}`.toLowerCase();
+    MILESTONE_RULES.forEach(rule => {
+      if (rule.patterns.some(p => searchable.includes(p.toLowerCase()))) {
+        keys.add(rule.key);
+      }
+    });
+    return Array.from(keys);
+  }
+
+  function enrichArticle(art) {
+    return {
+      ...art,
+      _sports: extractSportsTags(art),
+      _categories: extractCategoryTags(art),
+      _milestones: extractMilestoneKeys(art)
+    };
+  }
+
+  function getAllUniqueSports() {
+    const set = new Set();
+    allArticles.forEach(a => a._sports.forEach(s => set.add(s)));
+    return Array.from(set).sort((a, b) => a.localeCompare(b));
+  }
+
+  // =========================================================================
+  // 6. INITIALIZATION & ACCESSIBILITY CONTROLS
+  // =========================================================================
   window.addEventListener("DOMContentLoaded", () => {
     document.documentElement.lang = currentLang;
+    restoreAccessibilityPrefs();
     applyLanguageUI();
     updateBookmarkCount();
     loadWelcomeBanner();
     loadArticles();
     window.addEventListener("hashchange", handleHashRouting);
+
+    // Close Excel filter dropdowns when clicking outside
+    document.addEventListener("click", () => {
+      document.querySelectorAll(".ms-dropdown.open").forEach(el => el.classList.remove("open"));
+    });
   });
 
-  // Unified Auth State Listener
+  function restoreAccessibilityPrefs() {
+    const savedSize = localStorage.getItem("ksp_font") || "normal";
+    setFontSize(savedSize, false);
+    if (localStorage.getItem("ksp_contrast") === "1") {
+      document.body.classList.add("high-contrast");
+      document.getElementById("contrastBtn").classList.add("active-pill");
+    }
+    const savedView = localStorage.getItem("ksp_view") || "desktop";
+    setViewMode(savedView, false);
+  }
+
+  function setFontSize(size, save = true) {
+    document.documentElement.classList.remove("font-lg", "font-xl");
+    if (size === "lg") document.documentElement.classList.add("font-lg");
+    if (size === "xl") document.documentElement.classList.add("font-xl");
+    document.getElementById("fontNormalBtn").classList.toggle("is-on", size === "normal");
+    document.getElementById("fontLgBtn").classList.toggle("is-on", size === "lg");
+    document.getElementById("fontXlBtn").classList.toggle("is-on", size === "xl");
+    if (save) localStorage.setItem("ksp_font", size);
+  }
+
+  function toggleHighContrast() {
+    const isOn = document.body.classList.toggle("high-contrast");
+    document.getElementById("contrastBtn").classList.toggle("active-pill", isOn);
+    localStorage.setItem("ksp_contrast", isOn ? "1" : "0");
+  }
+
+  function setViewMode(mode, save = true) {
+    document.body.classList.toggle("force-mobile", mode === "mobile");
+    document.getElementById("viewDesktopBtn").classList.toggle("is-on", mode === "desktop");
+    document.getElementById("viewMobileBtn").classList.toggle("is-on", mode === "mobile");
+    if (save) localStorage.setItem("ksp_view", mode);
+  }
+
+  // =========================================================================
+  // 7. AUTHENTICATION & CLOUD BOOKMARKS
+  // =========================================================================
   auth.onAuthStateChanged(async user => {
     currentUser = user;
     const email = (user && user.email) ? user.email.toLowerCase() : "";
     isAdmin = !!user && ADMIN_EMAILS.map(e => e.toLowerCase()).includes(email);
 
-    document.getElementById("adminBar").style.display = isAdmin ? "flex" : "none";
-    document.getElementById("adminWelcomeControl").style.display = isAdmin ? "block" : "none";
+    document.getElementById("adminBar").classList.toggle("visible", isAdmin);
+    document.getElementById("adminWelcomeControl").style.display = isAdmin ? "inline-flex" : "none";
     document.getElementById("adminBtn").textContent = isAdmin ? "Admin ✓" : i18n[currentLang].admin;
 
     const readerWrap = document.getElementById("readerStatusWrap");
     if (user && !isAdmin) {
-      const displayName = user.displayName || user.email.split("@")[0];
+      const displayName = escapeHtml(user.displayName || user.email.split("@")[0]);
       readerWrap.innerHTML = `
         <span class="reader-pill">
           👤 ${displayName}
-          <button onclick="logoutUser()" style="padding:2px 6px; font-size:0.75rem; margin-left:4px;">${i18n[currentLang].signOut}</button>
+          <button onclick="logoutUser()" style="padding:2px 6px; font-size:0.74rem;">${i18n[currentLang].signOut}</button>
         </span>
       `;
       await syncReaderBookmarks(user.uid);
@@ -1013,24 +2009,21 @@
     if (activeArticleId) openArticle(activeArticleId, false);
   });
 
-  // Sync Visitor Bookmarks
   async function syncReaderBookmarks(uid) {
     try {
-      const userDocRef = db.collection("users").doc(uid);
-      const snap = await userDocRef.get();
+      const ref = db.collection("users").doc(uid);
+      const snap = await ref.get();
       const localSaved = JSON.parse(localStorage.getItem("ksp_bookmarks") || "[]");
       const cloudSaved = (snap.exists && Array.isArray(snap.data().bookmarks)) ? snap.data().bookmarks : [];
       const merged = Array.from(new Set([...localSaved, ...cloudSaved]));
-
       bookmarks = merged;
       localStorage.setItem("ksp_bookmarks", JSON.stringify(merged));
-      await userDocRef.set({
+      await ref.set({
         email: currentUser.email || "",
         displayName: currentUser.displayName || "",
         bookmarks: merged,
         lastActive: Date.now()
       }, { merge: true });
-
       updateBookmarkCount();
       applyFilters();
     } catch (e) {
@@ -1038,15 +2031,11 @@
     }
   }
 
-  // Reader Login Handlers
   async function readerGoogleSignIn() {
     try {
-      const provider = new firebase.auth.GoogleAuthProvider();
-      await auth.signInWithPopup(provider);
+      await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider());
       closeModal("readerModal");
-    } catch (err) {
-      alert("Google Sign-In error: " + err.message);
-    }
+    } catch (err) { alert("Google Sign-In error: " + err.message); }
   }
 
   async function readerEmailLogin() {
@@ -1056,38 +2045,33 @@
     try {
       await auth.signInWithEmailAndPassword(email, pass);
       closeModal("readerModal");
-    } catch (err) {
-      alert("Sign-in failed: " + err.message);
-    }
+    } catch (err) { alert("Sign-in failed: " + err.message); }
   }
 
   async function readerEmailRegister() {
     const email = document.getElementById("readerEmail").value.trim();
     const pass = document.getElementById("readerPassword").value;
-    if (!email || pass.length < 6) return alert("Enter a valid email and a password of at least 6 characters.");
+    if (!email || pass.length < 6) return alert("Enter a valid email and password (6+ characters).");
     try {
       await auth.createUserWithEmailAndPassword(email, pass);
       closeModal("readerModal");
-    } catch (err) {
-      alert("Registration failed: " + err.message);
-    }
+    } catch (err) { alert("Registration failed: " + err.message); }
   }
 
-  async function logoutUser() {
-    await auth.signOut();
-  }
+  async function logoutUser() { await auth.signOut(); }
 
-  // Full-Site Language Switching
+  // =========================================================================
+  // 8. FULL-SITE BILINGUAL LANGUAGE ENGINE
+  // =========================================================================
   function toggleLanguage() {
     currentLang = currentLang === "en" ? "kn" : "en";
     localStorage.setItem("ksp_lang", currentLang);
     document.documentElement.lang = currentLang;
     applyLanguageUI();
     renderWelcomeBanner();
+    populateQuickArticleDropdown();
     applyFilters();
-    if (activeArticleId) {
-      openArticle(activeArticleId, false);
-    }
+    if (activeArticleId) openArticle(activeArticleId, false);
   }
 
   function applyLanguageUI() {
@@ -1096,6 +2080,9 @@
 
     document.getElementById("siteTitle").textContent = t.siteTitle;
     document.getElementById("siteSubtitle").textContent = t.siteSubtitle;
+    document.getElementById("heroTitle").textContent = t.siteTitle;
+    document.getElementById("heroSubtitle").textContent = t.heroSubtitle;
+    document.getElementById("welcomeHeading").textContent = t.welcomeHeading;
     document.getElementById("langToggleBtn").textContent = currentLang === "en" ? "ಕನ್ನಡ" : "English";
     document.getElementById("searchInput").placeholder = t.searchPlaceholder;
     document.getElementById("footerCopyright").textContent = t.footerCopy.replace("{year}", year);
@@ -1110,7 +2097,9 @@
     });
   }
 
-  // Bilingual Welcome Banner
+  // =========================================================================
+  // 9. WELCOME BANNER & DATA LOADING
+  // =========================================================================
   async function loadWelcomeBanner() {
     renderWelcomeBanner();
     try {
@@ -1121,16 +2110,12 @@
         if (d.textKn) bannerData.kn = d.textKn;
         renderWelcomeBanner();
       }
-    } catch (e) {
-      console.warn("Banner fetch skipped:", e.message);
-    }
+    } catch (e) { console.warn("Banner fetch skipped:", e.message); }
   }
 
   function renderWelcomeBanner() {
-    const html = currentLang === "kn"
-      ? (bannerData.kn || bannerData.en)
-      : (bannerData.en || bannerData.kn);
-    document.getElementById("welcomeText").innerHTML = html;
+    const text = currentLang === "kn" ? (bannerData.kn || bannerData.en) : (bannerData.en || bannerData.kn);
+    document.getElementById("welcomeText").innerHTML = text;
   }
 
   function openBannerEditor() {
@@ -1144,188 +2129,402 @@
     const newKn = document.getElementById("bannerInputKn").value.trim() || DEFAULT_BANNER_KN;
     try {
       await db.collection("settings").doc("banner").set({
-        textEn: newEn,
-        textKn: newKn,
-        updatedAt: Date.now()
+        textEn: newEn, textKn: newKn, updatedAt: Date.now()
       }, { merge: true });
-      bannerData.en = newEn;
-      bannerData.kn = newKn;
+      bannerData = { en: newEn, kn: newKn };
       renderWelcomeBanner();
       closeModal("bannerModal");
-    } catch (err) {
-      alert("Banner update failed: " + err.message);
-    }
+    } catch (err) { alert("Update failed: " + err.message); }
   }
 
-  // Load Articles (Does NOT render cards on initial home screen until visitor selects an interest)
   async function loadArticles() {
     try {
       const snap = await db.collection("articles").get();
-      allArticles = snap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+      allArticles = snap.docs.map(doc => enrichArticle({ id: doc.id, ...doc.data() }));
+      populateQuickArticleDropdown();
       applyFilters();
       handleHashRouting();
     } catch (err) {
-      document.getElementById("resultCount").textContent = "Configure Firebase keys in index.html to load articles.";
+      document.getElementById("archiveStatsLine").textContent = "Configure your Firebase keys in index.html to load live articles.";
+      renderExcelDropdowns();
     }
   }
 
-  // Automated Bilingual Milestone & Award Detection
-  function detectMilestones(art) {
-    const searchable = `${art.achievements || ""} ${art.achievementsKn || ""} ${art.bodyEn || ""} ${art.bodyKn || ""}`.toLowerCase();
-    return MILESTONE_RULES.filter(rule =>
-      rule.patterns.some(p => searchable.includes(p.toLowerCase()))
+  function populateQuickArticleDropdown() {
+    const t = i18n[currentLang];
+    const sel = document.getElementById("quickArticleSelect");
+    const sorted = [...allArticles].sort((a, b) => {
+      const na = (currentLang === "kn" && a.titleKn ? a.titleKn : a.titleEn || "").toLowerCase();
+      const nb = (currentLang === "kn" && b.titleKn ? b.titleKn : b.titleEn || "").toLowerCase();
+      return na.localeCompare(nb);
+    });
+    sel.innerHTML = `<option value="">${t.selectAthletePlaceholder}</option>` +
+      sorted.map(a => {
+        const label = currentLang === "kn" ? (a.titleKn || a.titleEn) : (a.titleEn || a.titleKn);
+        return `<option value="${a.id}">${escapeHtml(label || "Untitled")}</option>`;
+      }).join("");
+  }
+
+  function onQuickArticleSelect() {
+    const id = document.getElementById("quickArticleSelect").value;
+    if (id) openArticle(id);
+  }
+
+  function openRandomArticle() {
+    if (!allArticles.length) return;
+    const pick = allArticles[Math.floor(Math.random() * allArticles.length)];
+    openArticle(pick.id);
+  }
+
+  // =========================================================================
+  // 10. EXCEL-STYLE MULTI-STAGE CASCADING FILTER ENGINE
+  // =========================================================================
+  function toggleFilterPanel(dropdownId, evt) {
+    evt.stopPropagation();
+    const target = document.getElementById(dropdownId);
+    const wasOpen = target.classList.contains("open");
+    document.querySelectorAll(".ms-dropdown.open").forEach(el => el.classList.remove("open"));
+    if (!wasOpen) {
+      target.classList.add("open");
+      renderExcelDropdowns();
+    }
+  }
+
+  function onSearchInput() {
+    const val = document.getElementById("searchInput").value;
+    document.getElementById("searchClearBtn").classList.toggle("visible", val.length > 0);
+    applyFilters();
+  }
+
+  function clearSearchInput() {
+    document.getElementById("searchInput").value = "";
+    document.getElementById("searchClearBtn").classList.remove("visible");
+    applyFilters();
+  }
+
+  function matchesCriteria(art, { ignoreSport = false, ignoreMilestone = false, ignoreCategory = false } = {}) {
+    if (showOnlyBookmarks && !bookmarks.includes(art.id)) return false;
+
+    const q = document.getElementById("searchInput").value.trim().toLowerCase();
+    if (q) {
+      const hay = `${art.titleEn || ""} ${art.titleKn || ""} ${art._sports.join(" ")} ${art.sport || ""} ${art.origin || ""} ${art.originKn || ""} ${art.achievements || ""} ${art.achievementsKn || ""} ${art.bodyEn || ""} ${art.bodyKn || ""}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+
+    if (!ignoreSport && selectedSports.size > 0) {
+      if (!art._sports.some(s => selectedSports.has(s))) return false;
+    }
+
+    if (!ignoreMilestone && selectedMilestones.size > 0) {
+      if (!art._milestones.some(m => selectedMilestones.has(m))) return false;
+    }
+
+    if (!ignoreCategory && selectedCategories.size > 0) {
+      if (!art._categories.some(c => selectedCategories.has(c))) return false;
+    }
+
+    return true;
+  }
+
+  function toggleFilterSelection(group, value) {
+    const targetSet = group === "sport" ? selectedSports : group === "milestone" ? selectedMilestones : selectedCategories;
+    if (targetSet.has(value)) targetSet.delete(value);
+    else targetSet.add(value);
+    applyFilters();
+  }
+
+  function selectAllInFilter(group) {
+    if (group === "sport") {
+      getAllUniqueSports().forEach(s => selectedSports.add(s));
+    } else if (group === "milestone") {
+      MILESTONE_RULES.forEach(r => selectedMilestones.add(r.key));
+    } else {
+      CATEGORY_RULES.forEach(r => selectedCategories.add(r.key));
+    }
+    applyFilters();
+  }
+
+  function clearFilterGroup(group) {
+    if (group === "sport") selectedSports.clear();
+    else if (group === "milestone") selectedMilestones.clear();
+    else selectedCategories.clear();
+    applyFilters();
+  }
+
+  function clearAllFilters() {
+    selectedSports.clear();
+    selectedMilestones.clear();
+    selectedCategories.clear();
+    showOnlyBookmarks = false;
+    document.getElementById("bookmarkFilterBtn").classList.remove("active-pill");
+    document.getElementById("searchInput").value = "";
+    document.getElementById("searchClearBtn").classList.remove("visible");
+    document.getElementById("sortOrder").value = "newest";
+    applyFilters();
+  }
+
+  function renderExcelDropdowns() {
+    const t = i18n[currentLang];
+
+    // --- 1. Sport(s) Options with Cascading Counts ---
+    const sportPool = allArticles.filter(a => matchesCriteria(a, { ignoreSport: true }));
+    const sportSearch = (document.getElementById("sportPanelSearch").value || "").trim().toLowerCase();
+    const allSports = getAllUniqueSports();
+    const sportListEl = document.getElementById("sportOptionsList");
+    sportListEl.innerHTML = allSports
+      .filter(s => !sportSearch || s.toLowerCase().includes(sportSearch) || formatSportLabel(s).toLowerCase().includes(sportSearch))
+      .map(s => {
+        const count = sportPool.filter(a => a._sports.includes(s)).length;
+        const checked = selectedSports.has(s);
+        return `
+          <label class="ms-option ${checked ? "checked" : ""} ${count === 0 ? "zero-count" : ""}">
+            <span class="ms-option-left">
+              <input type="checkbox" ${checked ? "checked" : ""} onchange="toggleFilterSelection('sport', '${escapeHtml(s).replace(/'/g, "\\'")}')" />
+              <span class="ms-option-name">${escapeHtml(formatSportLabel(s))}</span>
+            </span>
+            <span class="ms-option-count">${count}</span>
+          </label>
+        `;
+      }).join("") || `<div style="padding:10px; font-size:0.82rem; color:var(--muted);">No sports found</div>`;
+
+    const sportBtn = document.getElementById("sportTrigger");
+    const sportTxt = document.getElementById("sportTriggerText");
+    sportBtn.classList.toggle("has-selection", selectedSports.size > 0);
+    sportTxt.textContent = selectedSports.size === 0
+      ? `${t.sportFilterLabel}: ${t.allLabel}`
+      : selectedSports.size === 1
+        ? `${t.sportFilterLabel}: ${formatSportLabel(Array.from(selectedSports)[0])}`
+        : `${t.sportFilterLabel} (${selectedSports.size})`;
+
+    // --- 2. Milestone / Award Options with Cascading Counts ---
+    const msPool = allArticles.filter(a => matchesCriteria(a, { ignoreMilestone: true }));
+    const msSearch = (document.getElementById("milestonePanelSearch").value || "").trim().toLowerCase();
+    const msListEl = document.getElementById("milestoneOptionsList");
+    msListEl.innerHTML = MILESTONE_RULES
+      .filter(r => !msSearch || r.en.toLowerCase().includes(msSearch) || r.kn.toLowerCase().includes(msSearch))
+      .map(r => {
+        const count = msPool.filter(a => a._milestones.includes(r.key)).length;
+        const checked = selectedMilestones.has(r.key);
+        const label = currentLang === "kn" ? r.kn : r.en;
+        return `
+          <label class="ms-option ${checked ? "checked" : ""} ${count === 0 ? "zero-count" : ""}">
+            <span class="ms-option-left">
+              <input type="checkbox" ${checked ? "checked" : ""} onchange="toggleFilterSelection('milestone', '${r.key}')" />
+              <span class="ms-option-name">${escapeHtml(label)}</span>
+            </span>
+            <span class="ms-option-count">${count}</span>
+          </label>
+        `;
+      }).join("");
+
+    const msBtn = document.getElementById("milestoneTrigger");
+    const msTxt = document.getElementById("milestoneTriggerText");
+    msBtn.classList.toggle("has-selection", selectedMilestones.size > 0);
+    if (selectedMilestones.size === 0) {
+      msTxt.textContent = `${t.milestoneFilterLabel}: ${t.allLabel}`;
+    } else if (selectedMilestones.size === 1) {
+      const k = Array.from(selectedMilestones)[0];
+      const rule = MILESTONE_RULES.find(r => r.key === k);
+      msTxt.textContent = rule ? (currentLang === "kn" ? rule.kn : rule.en) : k;
+    } else {
+      msTxt.textContent = `${t.milestoneFilterLabel} (${selectedMilestones.size})`;
+    }
+
+    // --- 3. Category / Role Options with Cascading Counts ---
+    const catPool = allArticles.filter(a => matchesCriteria(a, { ignoreCategory: true }));
+    const catListEl = document.getElementById("categoryOptionsList");
+    catListEl.innerHTML = CATEGORY_RULES.map(r => {
+      const count = catPool.filter(a => a._categories.includes(r.key)).length;
+      const checked = selectedCategories.has(r.key);
+      const label = currentLang === "kn" ? r.kn : r.en;
+      return `
+        <label class="ms-option ${checked ? "checked" : ""} ${count === 0 ? "zero-count" : ""}">
+          <span class="ms-option-left">
+            <input type="checkbox" ${checked ? "checked" : ""} onchange="toggleFilterSelection('category', '${r.key}')" />
+            <span class="ms-option-name">${escapeHtml(label)}</span>
+          </span>
+          <span class="ms-option-count">${count}</span>
+        </label>
+      `;
+    }).join("");
+
+    const catBtn = document.getElementById("categoryTrigger");
+    const catTxt = document.getElementById("categoryTriggerText");
+    catBtn.classList.toggle("has-selection", selectedCategories.size > 0);
+    if (selectedCategories.size === 0) {
+      catTxt.textContent = `${t.categoryFilterLabel}: ${t.allLabel}`;
+    } else if (selectedCategories.size === 1) {
+      const k = Array.from(selectedCategories)[0];
+      const rule = CATEGORY_RULES.find(r => r.key === k);
+      catTxt.textContent = rule ? (currentLang === "kn" ? rule.kn : rule.en) : k;
+    } else {
+      catTxt.textContent = `${t.categoryFilterLabel} (${selectedCategories.size})`;
+    }
+  }
+
+  function renderActiveFilterChips() {
+    const t = i18n[currentLang];
+    const strip = document.getElementById("activeFiltersStrip");
+    const chips = [];
+
+    const q = document.getElementById("searchInput").value.trim();
+    if (q) {
+      chips.push(`<span class="filter-chip">🔍 "${escapeHtml(q)}" <button onclick="clearSearchInput()">×</button></span>`);
+    }
+    selectedSports.forEach(s => {
+      chips.push(`<span class="filter-chip">${escapeHtml(formatSportLabel(s))} <button onclick="toggleFilterSelection('sport', '${escapeHtml(s).replace(/'/g, "\\'")}')">×</button></span>`);
+    });
+    selectedMilestones.forEach(k => {
+      const r = MILESTONE_RULES.find(x => x.key === k);
+      const label = r ? (currentLang === "kn" ? r.kn : r.en) : k;
+      chips.push(`<span class="filter-chip gold">🏅 ${escapeHtml(label)} <button onclick="toggleFilterSelection('milestone', '${k}')">×</button></span>`);
+    });
+    selectedCategories.forEach(k => {
+      const r = CATEGORY_RULES.find(x => x.key === k);
+      const label = r ? (currentLang === "kn" ? r.kn : r.en) : k;
+      chips.push(`<span class="filter-chip">${escapeHtml(label)} <button onclick="toggleFilterSelection('category', '${k}')">×</button></span>`);
+    });
+    if (showOnlyBookmarks) {
+      chips.push(`<span class="filter-chip gold">★ ${t.saved} <button onclick="toggleBookmarkView()">×</button></span>`);
+    }
+
+    if (chips.length > 0) {
+      chips.push(`<button class="ms-link-btn" onclick="clearAllFilters()" style="margin-left:auto;">✕ ${t.clearAllFilters}</button>`);
+      strip.innerHTML = chips.join("");
+      strip.classList.add("visible");
+    } else {
+      strip.innerHTML = "";
+      strip.classList.remove("visible");
+    }
+  }
+
+  function hasAnyFilterActive() {
+    return Boolean(
+      document.getElementById("searchInput").value.trim() ||
+      selectedSports.size > 0 ||
+      selectedMilestones.size > 0 ||
+      selectedCategories.size > 0 ||
+      showOnlyBookmarks
     );
   }
 
-  // Interest-Driven Discovery State Helpers
-  function hasActiveInterest() {
-    const query = document.getElementById("searchInput").value.trim();
-    const sport = document.getElementById("sportSelect").value;
-    const milestone = document.getElementById("milestoneFilter").value;
-    return Boolean(query || sport || milestone || showOnlyBookmarks || browseAllMode);
-  }
-
-  function onFilterChange() {
-    applyFilters();
-  }
-
-  function onSortChange() {
-    if (!hasActiveInterest()) {
-      browseAllMode = true;
-    }
-    applyFilters();
-  }
-
-  function browseAllArticles() {
-    browseAllMode = true;
-    applyFilters();
-  }
-
-  function resetToWelcomeHome(updateHash = true) {
-    activeArticleId = null;
-    showOnlyBookmarks = false;
-    browseAllMode = false;
-    document.getElementById("searchInput").value = "";
-    document.getElementById("sportSelect").value = "";
-    document.getElementById("milestoneFilter").value = "";
-    document.getElementById("sortOrder").value = "newest";
-    document.getElementById("bookmarkFilterBtn").classList.remove("primary");
-
-    if (updateHash) {
-      history.pushState("", document.title, window.location.pathname + window.location.search);
-    }
-    document.getElementById("articleView").classList.remove("active");
-    document.getElementById("homeSection").style.display = "block";
-    document.getElementById("heroSection").style.display = "block";
+  function toggleBrowseAll() {
+    showAllRecent = !showAllRecent;
     applyFilters();
   }
 
   function applyFilters() {
     const t = i18n[currentLang];
-    const query = document.getElementById("searchInput").value.trim().toLowerCase();
-    const selectedSport = document.getElementById("sportSelect").value.toLowerCase();
-    const milestoneKey = document.getElementById("milestoneFilter").value;
+    const uniqueSportsCount = getAllUniqueSports().length;
+    document.getElementById("archiveStatsLine").textContent = t.statsLine
+      .replace("{articles}", allArticles.length)
+      .replace("{sports}", uniqueSportsCount);
+
+    renderExcelDropdowns();
+    renderActiveFilterChips();
+
+    let filtered = allArticles.filter(art => matchesCriteria(art));
+
     const sort = document.getElementById("sortOrder").value;
-
-    const promptEl = document.getElementById("discoverPrompt");
-    const gridEl = document.getElementById("articleGrid");
-    const clearBtn = document.getElementById("clearFiltersBtn");
-    const resultCountEl = document.getElementById("resultCount");
-
-    // Clean Welcome-Only Home Screen when no topic/filter is selected yet
-    if (!hasActiveInterest()) {
-      promptEl.style.display = "block";
-      gridEl.style.display = "none";
-      gridEl.innerHTML = "";
-      clearBtn.style.display = "none";
-      resultCountEl.textContent = allArticles.length
-        ? t.archiveReady.replace("{total}", allArticles.length)
-        : "";
-      return;
-    }
-
-    promptEl.style.display = "none";
-    gridEl.style.display = "grid";
-    clearBtn.style.display = "inline-block";
-
-    let filtered = allArticles.filter(art => {
-      if (showOnlyBookmarks && !bookmarks.includes(art.id)) return false;
-
-      const combinedText = `${art.titleEn || ""} ${art.titleKn || ""} ${art.sport || ""} ${art.origin || ""} ${art.originKn || ""} ${art.achievements || ""} ${art.achievementsKn || ""} ${art.bodyEn || ""} ${art.bodyKn || ""}`.toLowerCase();
-
-      if (query && !combinedText.includes(query)) return false;
-
-      if (selectedSport) {
-        const artSport = (art.sport || "").toLowerCase();
-        if (!artSport.includes(selectedSport)) return false;
-      }
-
-      if (milestoneKey) {
-        const matchedRules = detectMilestones(art);
-        if (!matchedRules.some(r => r.key === milestoneKey)) return false;
-      }
-
-      return true;
-    });
-
     filtered.sort((a, b) => {
-      const nameA = (currentLang === "kn" && a.titleKn ? a.titleKn : a.titleEn || "").toLowerCase();
-      const nameB = (currentLang === "kn" && b.titleKn ? b.titleKn : b.titleEn || "").toLowerCase();
+      const na = (currentLang === "kn" && a.titleKn ? a.titleKn : a.titleEn || "").toLowerCase();
+      const nb = (currentLang === "kn" && b.titleKn ? b.titleKn : b.titleEn || "").toLowerCase();
       if (sort === "sport") {
-        const sportA = (formatSportLabel(a.sport) || "zzz").toLowerCase();
-        const sportB = (formatSportLabel(b.sport) || "zzz").toLowerCase();
-        const cmp = sportA.localeCompare(sportB);
-        return cmp !== 0 ? cmp : nameA.localeCompare(nameB);
+        const sa = (a._sports[0] || "zzz").toLowerCase();
+        const sb = (b._sports[0] || "zzz").toLowerCase();
+        const cmp = sa.localeCompare(sb);
+        return cmp !== 0 ? cmp : na.localeCompare(nb);
       }
-      if (sort === "az") return nameA.localeCompare(nameB);
-      if (sort === "za") return nameB.localeCompare(nameA);
+      if (sort === "az") return na.localeCompare(nb);
+      if (sort === "za") return nb.localeCompare(na);
       return (b.updatedAt || 0) - (a.updatedAt || 0);
     });
 
-    renderGrid(filtered);
+    const filtering = hasAnyFilterActive();
+    document.getElementById("quickArticleCount").textContent = t.articlesCountOf
+      .replace("{shown}", filtered.length)
+      .replace("{total}", allArticles.length);
+    document.getElementById("liveMatchBadge").textContent = filtering ? `${filtered.length} / ${allArticles.length}` : "";
+
+    const titleEl = document.getElementById("gridSectionTitle");
+    const browseBtn = document.getElementById("browseAllToggleBtn");
+
+    let toRender = filtered;
+    if (showOnlyBookmarks) {
+      titleEl.textContent = t.savedTitle;
+      browseBtn.style.display = "none";
+    } else if (filtering || sort !== "newest") {
+      titleEl.textContent = t.filteredTitle;
+      browseBtn.style.display = "none";
+    } else {
+      titleEl.textContent = t.recentTitle;
+      if (filtered.length > 8) {
+        browseBtn.style.display = "inline-flex";
+        browseBtn.textContent = showAllRecent
+          ? t.showRecentText
+          : t.browseAllText.replace("{total}", filtered.length);
+        toRender = showAllRecent ? filtered : filtered.slice(0, 8);
+      } else {
+        browseBtn.style.display = "none";
+      }
+    }
+
+    document.getElementById("resultCount").textContent = filtering
+      ? t.articlesCountOf.replace("{shown}", filtered.length).replace("{total}", allArticles.length)
+      : "";
+
+    renderGrid(toRender);
   }
 
   function renderGrid(list) {
     const t = i18n[currentLang];
     const grid = document.getElementById("articleGrid");
-    document.getElementById("resultCount").textContent = t.showingCount.replace("{shown}", list.length);
     grid.innerHTML = "";
 
     if (list.length === 0) {
-      grid.innerHTML = `<div style="grid-column: 1 / -1; padding: 20px; text-align: center; color: var(--muted); border: 1px solid var(--border-light);">${t.noResults}</div>`;
+      grid.innerHTML = `<div class="empty-state">${t.noResults}</div>`;
       return;
     }
 
     list.forEach(art => {
-      const title = currentLang === "kn"
-        ? (art.titleKn || art.titleEn)
-        : (art.titleEn || art.titleKn);
-      const body = currentLang === "kn"
-        ? (art.bodyKn || art.bodyEn)
-        : (art.bodyEn || art.bodyKn);
-      const origin = currentLang === "kn"
-        ? (art.originKn || art.origin || "ಕೊಡಗು")
-        : (art.origin || "Kodagu");
-      const milestones = detectMilestones(art);
+      const title = currentLang === "kn" ? (art.titleKn || art.titleEn) : (art.titleEn || art.titleKn);
+      const body = currentLang === "kn" ? (art.bodyKn || art.bodyEn) : (art.bodyEn || art.bodyKn);
+      const origin = currentLang === "kn" ? (art.originKn || art.origin || "ಕೊಡಗು") : (art.origin || "Kodagu");
       const isSaved = bookmarks.includes(art.id);
+
+      // Keep cards clean: show sports + up to 2 top milestones + "+N" pill
+      const sportBadges = art._sports.slice(0, 2).map(s =>
+        `<span class="badge sport">${escapeHtml(formatSportLabel(s))}</span>`
+      );
+      const milestoneObjs = art._milestones
+        .map(k => MILESTONE_RULES.find(r => r.key === k))
+        .filter(Boolean);
+      const visibleMs = milestoneObjs.slice(0, 2).map(m =>
+        `<span class="badge milestone">${escapeHtml(currentLang === "kn" ? m.kn : m.en)}</span>`
+      );
+      const extraCount = Math.max(0, art._sports.length - 2) + Math.max(0, milestoneObjs.length - 2);
+      const extraBadge = extraCount > 0 ? `<span class="badge more">+${extraCount}</span>` : "";
+
+      const initials = (title || "KS").split(" ").map(w => w[0]).slice(0, 2).join("").toUpperCase();
 
       const card = document.createElement("div");
       card.className = "card";
       card.innerHTML = `
-        ${art.imageUrl ? `<img src="${art.imageUrl}" alt="${title}" class="card-thumb" loading="lazy" />` : ""}
+        <div class="card-thumb-wrap" onclick="openArticle('${art.id}')">
+          ${art.imageUrl
+            ? `<img src="${escapeHtml(art.imageUrl)}" alt="${escapeHtml(title)}" class="card-thumb" loading="lazy" />`
+            : `<div class="card-thumb-placeholder">${escapeHtml(initials)}</div>`}
+        </div>
         <div class="card-body">
-          <h3 class="card-title" onclick="openArticle('${art.id}')">${title || "Untitled"}</h3>
-          <div class="badges">
-            ${art.sport ? `<span class="badge sport">${formatSportLabel(art.sport)}</span>` : ""}
-            ${milestones.map(m => `<span class="badge">${currentLang === "kn" ? m.kn : m.en}</span>`).join("")}
-          </div>
-          <p class="card-excerpt">${body || ""}</p>
+          <div class="badges">${sportBadges.join("")}${visibleMs.join("")}${extraBadge}</div>
+          <h3 class="card-title" onclick="openArticle('${art.id}')">${escapeHtml(title || "Untitled")}</h3>
+          <p class="card-excerpt">${escapeHtml(body || "")}</p>
         </div>
         <div class="card-footer">
-          <span>${origin}</span>
-          <div>
-            <button onclick="toggleBookmark('${art.id}')" title="Bookmark">${isSaved ? "★" : "☆"}</button>
-            <button onclick="openArticle('${art.id}')">${t.readMore}</button>
+          <span class="card-origin">📍 ${escapeHtml(origin)}</span>
+          <div class="card-actions">
+            <button onclick="toggleBookmark('${art.id}')" title="Save">${isSaved ? "★" : "☆"}</button>
+            <button class="soft-green" onclick="openArticle('${art.id}')">${t.readMore}</button>
           </div>
         </div>
       `;
@@ -1333,7 +2532,9 @@
     });
   }
 
-  // Single Article & Hashtag Routing
+  // =========================================================================
+  // 11. SINGLE ARTICLE VIEW & NAVIGATION
+  // =========================================================================
   function handleHashRouting() {
     const hash = window.location.hash.replace("#", "");
     if (hash && allArticles.some(a => a.id === hash)) {
@@ -1343,6 +2544,18 @@
     }
   }
 
+  function resetToHome() {
+    activeArticleId = null;
+    showAllRecent = false;
+    clearAllFilters();
+    document.getElementById("quickArticleSelect").value = "";
+    history.pushState("", document.title, window.location.pathname + window.location.search);
+    document.getElementById("articleView").classList.remove("active");
+    document.getElementById("homeSection").style.display = "block";
+    document.getElementById("heroSection").style.display = "flex";
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
   function openArticle(id, updateHash = true) {
     const art = allArticles.find(a => a.id === id);
     if (!art) return;
@@ -1350,23 +2563,15 @@
     activeArticleId = id;
     if (updateHash) window.location.hash = id;
 
+    document.getElementById("quickArticleSelect").value = id;
     document.getElementById("homeSection").style.display = "none";
     document.getElementById("heroSection").style.display = "none";
-    const view = document.getElementById("articleView");
-    view.classList.add("active");
+    document.getElementById("articleView").classList.add("active");
 
-    const title = currentLang === "kn"
-      ? (art.titleKn || art.titleEn)
-      : (art.titleEn || art.titleKn);
-    const body = currentLang === "kn"
-      ? (art.bodyKn || art.bodyEn)
-      : (art.bodyEn || art.bodyKn);
-    const origin = currentLang === "kn"
-      ? (art.originKn || art.origin || "ಕೊಡಗು")
-      : (art.origin || "Kodagu");
-    const honours = currentLang === "kn"
-      ? (art.achievementsKn || art.achievements || "—")
-      : (art.achievements || art.achievementsKn || "—");
+    const title = currentLang === "kn" ? (art.titleKn || art.titleEn) : (art.titleEn || art.titleKn);
+    const body = currentLang === "kn" ? (art.bodyKn || art.bodyEn) : (art.bodyEn || art.bodyKn);
+    const origin = currentLang === "kn" ? (art.originKn || art.origin || "ಕೊಡಗು") : (art.origin || "Kodagu");
+    const honours = currentLang === "kn" ? (art.achievementsKn || art.achievements || "—") : (art.achievements || art.achievementsKn || "—");
 
     const noticeEl = document.getElementById("langFallbackNotice");
     if (currentLang === "kn" && !art.bodyKn && art.bodyEn) {
@@ -1379,36 +2584,41 @@
       noticeEl.style.display = "none";
     }
 
-    const milestones = detectMilestones(art);
+    const milestoneObjs = art._milestones.map(k => MILESTONE_RULES.find(r => r.key === k)).filter(Boolean);
+    const categoryNames = art._categories
+      .map(k => CATEGORY_RULES.find(r => r.key === k))
+      .filter(Boolean)
+      .map(c => currentLang === "kn" ? c.kn : c.en);
 
     document.getElementById("viewTitle").textContent = title;
-    document.getElementById("viewBadges").innerHTML = `
-      ${art.sport ? `<span class="badge sport">${formatSportLabel(art.sport)}</span>` : ""}
-      ${milestones.map(m => `<span class="badge">${currentLang === "kn" ? m.kn : m.en}</span>`).join("")}
-    `;
+    document.getElementById("viewBadges").innerHTML =
+      art._sports.map(s => `<span class="badge sport">${escapeHtml(formatSportLabel(s))}</span>`).join("") +
+      milestoneObjs.map(m => `<span class="badge milestone">${escapeHtml(currentLang === "kn" ? m.kn : m.en)}</span>`).join("");
 
     document.getElementById("viewInfobox").innerHTML = `
-      ${art.imageUrl ? `<img src="${art.imageUrl}" alt="${title}" />` : ""}
+      ${art.imageUrl ? `<img src="${escapeHtml(art.imageUrl)}" alt="${escapeHtml(title)}" />` : ""}
       <table>
-        <tr><th>${t.infoSport}</th><td>${formatSportLabel(art.sport) || "—"}</td></tr>
-        <tr><th>${t.infoOrigin}</th><td>${origin}</td></tr>
-        <tr><th>${t.infoHonours}</th><td>${honours}</td></tr>
+        <tr><th>${t.infoSport}</th><td>${escapeHtml(art._sports.map(formatSportLabel).join(", ") || "—")}</td></tr>
+        <tr><th>${t.infoCategory}</th><td>${escapeHtml(categoryNames.join(", ") || "—")}</td></tr>
+        <tr><th>${t.infoOrigin}</th><td>${escapeHtml(origin)}</td></tr>
+        <tr><th>${t.infoHonours}</th><td>${escapeHtml(honours)}</td></tr>
       </table>
     `;
 
     document.getElementById("viewBody").textContent = body || "";
     document.getElementById("viewBookmarkBtn").textContent = bookmarks.includes(id) ? t.bookmarkSaved : t.bookmarkAdd;
-    document.getElementById("viewEditBtn").style.display = isAdmin ? "inline-block" : "none";
-    document.getElementById("viewDeleteBtn").style.display = isAdmin ? "inline-block" : "none";
+    document.getElementById("viewEditBtn").style.display = isAdmin ? "inline-flex" : "none";
+    document.getElementById("viewDeleteBtn").style.display = isAdmin ? "inline-flex" : "none";
     window.scrollTo(0, 0);
   }
 
   function backFromArticle(updateHash = true) {
     activeArticleId = null;
+    document.getElementById("quickArticleSelect").value = "";
     if (updateHash) history.pushState("", document.title, window.location.pathname + window.location.search);
     document.getElementById("articleView").classList.remove("active");
     document.getElementById("homeSection").style.display = "block";
-    document.getElementById("heroSection").style.display = "block";
+    document.getElementById("heroSection").style.display = "flex";
   }
 
   function shareCurrentArticle() {
@@ -1417,25 +2627,22 @@
       navigator.share({ title: document.getElementById("viewTitle").textContent, url });
     } else {
       navigator.clipboard.writeText(url);
-      alert(currentLang === "kn" ? "ಲೇಖನದ ಲಿಂಕ್ ನಕಲಿಸಲಾಗಿದೆ!" : "Direct article link copied to clipboard!");
+      alert(currentLang === "kn" ? "ಲೇಖನದ ಲಿಂಕ್ ನಕಲಿಸಲಾಗಿದೆ!" : "Direct article link copied!");
     }
   }
 
-  // Bookmarks
+  // =========================================================================
+  // 12. BOOKMARKS
+  // =========================================================================
   async function toggleBookmark(id) {
-    if (bookmarks.includes(id)) {
-      bookmarks = bookmarks.filter(b => b !== id);
-    } else {
-      bookmarks.push(id);
-    }
+    if (bookmarks.includes(id)) bookmarks = bookmarks.filter(b => b !== id);
+    else bookmarks.push(id);
     localStorage.setItem("ksp_bookmarks", JSON.stringify(bookmarks));
     updateBookmarkCount();
     applyFilters();
-
     if (currentUser) {
-      try {
-        await db.collection("users").doc(currentUser.uid).set({ bookmarks }, { merge: true });
-      } catch (e) { console.warn("Cloud bookmark save skipped:", e.message); }
+      try { await db.collection("users").doc(currentUser.uid).set({ bookmarks }, { merge: true }); }
+      catch (e) { console.warn("Cloud bookmark save skipped:", e.message); }
     }
   }
 
@@ -1448,8 +2655,8 @@
 
   function toggleBookmarkView() {
     showOnlyBookmarks = !showOnlyBookmarks;
-    document.getElementById("bookmarkFilterBtn").classList.toggle("primary", showOnlyBookmarks);
-    backFromArticle();
+    document.getElementById("bookmarkFilterBtn").classList.toggle("active-pill", showOnlyBookmarks);
+    if (activeArticleId) backFromArticle();
     applyFilters();
   }
 
@@ -1457,10 +2664,10 @@
     document.getElementById("bookmarkCount").textContent = bookmarks.length;
   }
 
-  // Admin Auth & CRUD (Uses Cloudinary Free Tier Upload — Zero Billing Required)
-  function handleAdminClick() {
-    if (!isAdmin) openModal("loginModal");
-  }
+  // =========================================================================
+  // 13. ADMIN EDITOR WITH MULTI-SELECT SPORTS, MILESTONES & ROLE TAGGING
+  // =========================================================================
+  function handleAdminClick() { if (!isAdmin) openModal("loginModal"); }
 
   async function adminLogin() {
     const email = document.getElementById("adminEmail").value.trim();
@@ -1471,16 +2678,81 @@
         alert("Signed in as a Reader account (not listed in ADMIN_EMAILS).");
       }
       closeModal("loginModal");
-    } catch (err) {
-      alert("Login failed: " + err.message);
-    }
+    } catch (err) { alert("Login failed: " + err.message); }
+  }
+
+  function renderEditorTagPickers() {
+    // 1. Sports tag picker
+    const allKnownSports = Array.from(new Set([...STANDARD_SPORTS, ...getAllUniqueSports(), ...Array.from(editorSportsSet)])).sort((a, b) => a.localeCompare(b));
+    document.getElementById("editorSelectedSports").innerHTML = editorSportsSet.size
+      ? Array.from(editorSportsSet).map(s =>
+          `<span class="tag-chip-removable">${escapeHtml(s)} <button type="button" onclick="toggleEditorSport('${escapeHtml(s).replace(/'/g, "\\'")}')">×</button></span>`
+        ).join("")
+      : `<span style="font-size:0.8rem; color:var(--muted);">No sports selected yet — tick one or more below</span>`;
+
+    document.getElementById("editorSportsChecklist").innerHTML = allKnownSports.map(s => `
+      <label class="tag-check-item">
+        <input type="checkbox" ${editorSportsSet.has(s) ? "checked" : ""} onchange="toggleEditorSport('${escapeHtml(s).replace(/'/g, "\\'")}')" />
+        <span>${escapeHtml(s)}</span>
+      </label>
+    `).join("");
+
+    // 2. Categories tag picker
+    document.getElementById("editorCategoriesChecklist").innerHTML = CATEGORY_RULES.map(c => `
+      <label class="tag-check-item">
+        <input type="checkbox" ${editorCategoriesSet.has(c.key) ? "checked" : ""} onchange="toggleEditorCategory('${c.key}')" />
+        <span>${escapeHtml(c.en)}</span>
+      </label>
+    `).join("");
+
+    // 3. Milestones tag picker
+    document.getElementById("editorSelectedMilestones").innerHTML = editorMilestonesSet.size
+      ? Array.from(editorMilestonesSet).map(k => {
+          const r = MILESTONE_RULES.find(x => x.key === k);
+          return `<span class="tag-chip-removable gold">${escapeHtml(r ? r.en : k)} <button type="button" onclick="toggleEditorMilestone('${k}')">×</button></span>`;
+        }).join("")
+      : `<span style="font-size:0.8rem; color:var(--muted);">Select applicable awards & milestones below</span>`;
+
+    document.getElementById("editorMilestonesChecklist").innerHTML = MILESTONE_RULES.map(m => `
+      <label class="tag-check-item">
+        <input type="checkbox" ${editorMilestonesSet.has(m.key) ? "checked" : ""} onchange="toggleEditorMilestone('${m.key}')" />
+        <span>${escapeHtml(m.en)}</span>
+      </label>
+    `).join("");
+  }
+
+  function toggleEditorSport(sportName) {
+    if (editorSportsSet.has(sportName)) editorSportsSet.delete(sportName);
+    else editorSportsSet.add(sportName);
+    renderEditorTagPickers();
+  }
+
+  function addCustomSportTag() {
+    const input = document.getElementById("customSportInput");
+    const val = input.value.trim();
+    if (!val) return;
+    const formatted = val.charAt(0).toUpperCase() + val.slice(1);
+    editorSportsSet.add(formatted);
+    input.value = "";
+    renderEditorTagPickers();
+  }
+
+  function toggleEditorCategory(key) {
+    if (editorCategoriesSet.has(key)) editorCategoriesSet.delete(key);
+    else editorCategoriesSet.add(key);
+    renderEditorTagPickers();
+  }
+
+  function toggleEditorMilestone(key) {
+    if (editorMilestonesSet.has(key)) editorMilestonesSet.delete(key);
+    else editorMilestonesSet.add(key);
+    renderEditorTagPickers();
   }
 
   function openEditor(art = null) {
     document.getElementById("editId").value = art ? art.id : "";
     document.getElementById("artTitleEn").value = art ? (art.titleEn || "") : "";
     document.getElementById("artTitleKn").value = art ? (art.titleKn || "") : "";
-    document.getElementById("artSport").value = art ? (art.sport || "") : "";
     document.getElementById("artOrigin").value = art ? (art.origin || "") : "";
     document.getElementById("artOriginKn").value = art ? (art.originKn || "") : "";
     document.getElementById("artAchievements").value = art ? (art.achievements || "") : "";
@@ -1489,6 +2761,11 @@
     document.getElementById("artPhotoFile").value = "";
     document.getElementById("artBodyEn").value = art ? (art.bodyEn || "") : "";
     document.getElementById("artBodyKn").value = art ? (art.bodyKn || "") : "";
+
+    editorSportsSet = new Set(art ? art._sports : []);
+    editorCategoriesSet = new Set(art ? art._categories : ["player"]);
+    editorMilestonesSet = new Set(art ? art._milestones : []);
+    renderEditorTagPickers();
     openModal("editorModal");
   }
 
@@ -1504,8 +2781,7 @@
     formData.append("folder", "kodagu_sportspedia");
 
     const res = await fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/image/upload`, {
-      method: "POST",
-      body: formData
+      method: "POST", body: formData
     });
     if (!res.ok) {
       const errData = await res.json().catch(() => ({}));
@@ -1517,6 +2793,9 @@
 
   async function saveArticle() {
     if (!isAdmin) return alert("Admin privileges required.");
+    const titleEn = document.getElementById("artTitleEn").value.trim();
+    if (!titleEn) return alert("Please enter the English Name / Title.");
+
     const btn = document.getElementById("saveArticleBtn");
     btn.disabled = true;
     btn.textContent = "Uploading & Saving...";
@@ -1525,15 +2804,19 @@
       const id = document.getElementById("editId").value;
       const file = document.getElementById("artPhotoFile").files[0];
       let imageUrl = document.getElementById("artPhotoUrl").value.trim();
+      if (file) imageUrl = await uploadToCloudinary(file);
 
-      if (file) {
-        imageUrl = await uploadToCloudinary(file);
-      }
+      const sportsArr = Array.from(editorSportsSet);
+      const categoriesArr = editorCategoriesSet.size ? Array.from(editorCategoriesSet) : ["player"];
+      const milestonesArr = Array.from(editorMilestonesSet);
 
       const payload = {
-        titleEn: document.getElementById("artTitleEn").value.trim(),
+        titleEn,
         titleKn: document.getElementById("artTitleKn").value.trim(),
-        sport: document.getElementById("artSport").value.trim(),
+        sports: sportsArr,
+        sport: sportsArr.join(", "),
+        categories: categoriesArr,
+        milestones: milestonesArr,
         origin: document.getElementById("artOrigin").value.trim(),
         originKn: document.getElementById("artOriginKn").value.trim(),
         achievements: document.getElementById("artAchievements").value.trim(),
@@ -1544,11 +2827,8 @@
         updatedAt: Date.now()
       };
 
-      if (id) {
-        await db.collection("articles").doc(id).update(payload);
-      } else {
-        await db.collection("articles").add(payload);
-      }
+      if (id) await db.collection("articles").doc(id).update(payload);
+      else await db.collection("articles").add(payload);
 
       closeModal("editorModal");
       await loadArticles();
@@ -1568,7 +2848,9 @@
     await loadArticles();
   }
 
-  // Public Submissions
+  // =========================================================================
+  // 14. PUBLIC SUBMISSIONS
+  // =========================================================================
   async function submitAthleteForm() {
     const name = document.getElementById("subName").value.trim();
     const sport = document.getElementById("subSport").value.trim();
@@ -1577,9 +2859,7 @@
     if (!name || !details) return alert("Please fill in required fields.");
 
     await db.collection("submissions").add({
-      name,
-      sport,
-      details,
+      name, sport, details,
       contact: contact || (currentUser ? currentUser.email : ""),
       submittedByUid: currentUser ? currentUser.uid : null,
       createdAt: Date.now()
@@ -1607,11 +2887,11 @@
     snap.forEach(doc => {
       const d = doc.data();
       const div = document.createElement("div");
-      div.style.cssText = "border:1px solid var(--border-light); padding:10px; margin-bottom:10px;";
+      div.style.cssText = "border:1px solid var(--border); border-radius:6px; padding:10px; margin-bottom:10px; background:var(--surface-alt);";
       div.innerHTML = `
-        <strong>${d.name}</strong> (${d.sport || ""})<br/>
-        <p style="margin:6px 0; font-size:0.9rem;">${d.details}</p>
-        <small>Contact: ${d.contact || "N/A"}</small><br/>
+        <strong>${escapeHtml(d.name)}</strong> (${escapeHtml(d.sport || "")})<br/>
+        <p style="margin:6px 0; font-size:0.88rem;">${escapeHtml(d.details)}</p>
+        <small>Contact: ${escapeHtml(d.contact || "N/A")}</small><br/>
         <button class="danger" style="margin-top:6px;" onclick="deleteSubmission('${doc.id}')">Dismiss / Remove</button>
       `;
       container.appendChild(div);
@@ -1624,7 +2904,6 @@
     loadSubmissionsCount();
   }
 
-  // Modals
   function openModal(id) { document.getElementById(id).classList.add("open"); }
   function closeModal(id) { document.getElementById(id).classList.remove("open"); }
 </script>
