@@ -304,6 +304,56 @@
       padding: 16px 16px 48px;
     }
 
+    .hero-admin-bar {
+      position: absolute;
+      top: 10px;
+      right: 12px;
+      z-index: 3;
+      display: none;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .hero-admin-bar.visible { display: flex; }
+    .hero-admin-btn {
+      background: rgba(10, 42, 29, 0.82);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      font-size: 0.76rem;
+      padding: 4px 9px;
+      border-radius: var(--radius-sm);
+      backdrop-filter: blur(4px);
+    }
+    .hero-admin-btn:hover {
+      background: rgba(15, 110, 75, 0.95);
+      border-color: rgba(255, 255, 255, 0.65);
+    }
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      margin-bottom: 13px;
+    }
+    .toggle-row label {
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.86rem;
+    }
+    .toggle-row input[type="checkbox"] {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
     .hero-card {
       position: relative;
       border-radius: var(--radius-lg);
@@ -1205,6 +1255,54 @@
     .form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     @media (max-width: 560px) { .form-row-2 { grid-template-columns: 1fr; } }
 
+    .upload-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      margin-bottom: 14px;
+      background: var(--primary-soft);
+      border: 1px dashed var(--primary);
+      border-radius: var(--radius-sm);
+    }
+    .upload-strip-info {
+      font-size: 0.8rem;
+      color: var(--primary-dark);
+      flex: 1;
+      min-width: 180px;
+    }
+    body.high-contrast .upload-strip-info { color: #a7f3d0; }
+    .upload-strip-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+    .upload-file-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: var(--radius-sm);
+      background: var(--primary);
+      color: #ffffff;
+      border: 1px solid var(--primary);
+      cursor: pointer;
+    }
+    .upload-file-label:hover { background: var(--primary-dark); }
+    .upload-status-msg {
+      width: 100%;
+      font-size: 0.78rem;
+      color: var(--primary-dark);
+      margin-top: 2px;
+      display: none;
+    }
+    body.high-contrast .upload-status-msg { color: #a7f3d0; }
+
     .editor-tabs {
       display: flex;
       gap: 8px;
@@ -1212,6 +1310,32 @@
       padding-bottom: 10px;
       border-bottom: 1px solid var(--border);
     }
+
+    .tag-picker-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 5px;
+    }
+    .tag-picker-head label { margin-bottom: 0; }
+    .tag-picker-tools {
+      display: inline-flex;
+      gap: 5px;
+      align-items: center;
+    }
+    .tag-mini-btn {
+      font-size: 0.74rem;
+      padding: 3px 8px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--primary-dark);
+      font-weight: 600;
+    }
+    body.high-contrast .tag-mini-btn { color: #a7f3d0; }
+    .tag-mini-btn:hover { background: var(--primary-soft); border-color: var(--primary); }
+    .tag-chip-removable.cat { background: #2d5a46; color: #ffffff; }
 
     .tag-picker-box {
       border: 1px solid var(--border-strong);
@@ -1367,8 +1491,12 @@
 <div class="page-shell">
 
   <section class="hero-card" id="heroSection">
-    <img src="banner.jpg" alt="Misty hills of Kodagu" class="hero-bg-img" onerror="this.style.display='none'" />
+    <img id="heroBgImg" src="banner.jpg" alt="Misty hills of Kodagu" class="hero-bg-img" onerror="this.style.display='none'" />
     <div class="hero-overlay"></div>
+    <div class="hero-admin-bar no-print" id="heroAdminBar">
+      <button type="button" class="hero-admin-btn" onclick="openBannerEditor()">✏️ Edit Banner</button>
+      <button type="button" class="hero-admin-btn" id="heroHideBtn" onclick="quickToggleHideBanner()">🙈 Hide Banner</button>
+    </div>
     <div class="hero-content">
       <img src="favicon.png" alt="Kodagu SportsPedia Crest" class="hero-emblem" onerror="this.style.display='none'" />
       <div>
@@ -1389,7 +1517,7 @@
           <div class="welcome-stats" id="archiveStatsLine">Loading archive...</div>
           <div class="welcome-cta-row">
             <button class="primary" onclick="openModal('submitModal')">＋ <span data-i18n="submitAthlete">Submit an Athlete</span></button>
-            <button id="adminWelcomeControl" style="display:none;" onclick="openBannerEditor()">✏️ Edit Welcome Text (EN &amp; ಕನ್ನಡ)</button>
+            <button id="adminWelcomeControl" style="display:none;" onclick="openBannerEditor()">✏️ Edit Banner &amp; Welcome (EN &amp; ಕನ್ನಡ)</button>
           </div>
         </div>
       </div>
@@ -1473,6 +1601,9 @@
       <strong style="color:var(--primary-dark); font-size:0.88rem;">Editorial Admin Mode Active</strong>
       <div style="display:flex; gap:8px; flex-wrap:wrap;">
         <button class="primary" onclick="openEditor()">+ New Article</button>
+        <button class="soft-green" onclick="openEditorForUpload()">📄 Upload Article File (EN / ಕನ್ನಡ)</button>
+        <button onclick="openBannerEditor()">🖼️ Edit Banner &amp; Tagline</button>
+        <button id="adminHideBannerBtn" onclick="quickToggleHideBanner()">🙈 Hide Banner</button>
         <button onclick="openSubmissionsModal()">Review Submissions (<span id="subCount">0</span>)</button>
         <button class="danger" onclick="logoutUser()">Logout Admin</button>
       </div>
@@ -1595,21 +1726,98 @@
 
 <div class="toast" id="toast"></div>
 
-<!-- Bilingual Welcome Editor Modal -->
+<!-- Full Bilingual Banner, Tagline & Welcome Editor Modal (Admin) -->
 <div class="modal-backdrop" id="bannerModal">
   <div class="modal">
-    <h3>Edit Welcome Message (English &amp; ಕನ್ನಡ)</h3>
-    <div class="form-group">
-      <label>Welcome Description (English)</label>
-      <textarea id="bannerInputEn" rows="4"></textarea>
+    <h3>Edit Banner, Tagline &amp; Welcome (English &amp; ಕನ್ನಡ)</h3>
+
+    <div class="toggle-row">
+      <label for="bannerHideCheck">
+        <input type="checkbox" id="bannerHideCheck" />
+        <span>Hide Top Hero Banner for all visitors</span>
+      </label>
+      <button type="button" onclick="resetBannerDefaults()" style="font-size:0.76rem; padding:4px 8px;">↺ Reset Defaults</button>
     </div>
+
     <div class="form-group">
-      <label>ಸ್ವಾಗತ ಸಂದೇಶ (ಕನ್ನಡ)</label>
-      <textarea id="bannerInputKn" rows="4"></textarea>
+      <label>Hero Banner Background Image (Upload via Cloudinary or URL)</label>
+      <input type="file" id="bannerImageFile" accept="image/*" />
+      <div style="display:flex; gap:6px; margin-top:6px;">
+        <input type="url" id="bannerImageUrl" placeholder="banner.jpg or https://res.cloudinary.com/..." />
+        <button type="button" onclick="document.getElementById('bannerImageUrl').value='banner.jpg'" style="white-space:nowrap;">Use Default</button>
+      </div>
     </div>
+
+    <div class="editor-tabs">
+      <button type="button" id="banTabEnBtn" class="primary" onclick="switchBannerTab('en')">English</button>
+      <button type="button" id="banTabKnBtn" onclick="switchBannerTab('kn')">ಕನ್ನಡ</button>
+    </div>
+
+    <div id="banPanelEn">
+      <div class="form-row-2">
+        <div class="form-group">
+          <label>Header Tagline (Below Logo)</label>
+          <input type="text" id="brandSubInputEn" placeholder="The Sports Biography Encyclopedia Of Kodagu" />
+        </div>
+        <div class="form-group">
+          <label>Hero Kicker Pill (Top Small Text)</label>
+          <input type="text" id="heroKickerInputEn" placeholder="KODAGU • A TIMELESS SPORTING LEGACY" />
+        </div>
+      </div>
+      <div class="form-row-2">
+        <div class="form-group">
+          <label>Hero Banner Title</label>
+          <input type="text" id="heroTitleInputEn" placeholder="Kodagu SportsPedia" />
+        </div>
+        <div class="form-group">
+          <label>Welcome Section Heading</label>
+          <input type="text" id="welcomeHeadInputEn" placeholder="Welcome to Kodagu SportsPedia – Celebrating the Sporting Pride of Coorg" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Hero Banner Subtitle</label>
+        <textarea id="heroSubInputEn" rows="2"></textarea>
+      </div>
+      <div class="form-group">
+        <label>Welcome Description (English)</label>
+        <textarea id="bannerInputEn" rows="3"></textarea>
+      </div>
+    </div>
+
+    <div id="banPanelKn" style="display:none;">
+      <div class="form-row-2">
+        <div class="form-group">
+          <label>ಶೀರ್ಷಿಕೆ ಟ್ಯಾಗ್‌ಲೈನ್ (Header Tagline - ಕನ್ನಡ)</label>
+          <input type="text" id="brandSubInputKn" />
+        </div>
+        <div class="form-group">
+          <label>ಬ್ಯಾನರ್ ಮೇಲ್ಭಾಗದ ಸಾಲು (Hero Kicker - ಕನ್ನಡ)</label>
+          <input type="text" id="heroKickerInputKn" />
+        </div>
+      </div>
+      <div class="form-row-2">
+        <div class="form-group">
+          <label>ಬ್ಯಾನರ್ ಶೀರ್ಷಿಕೆ (Hero Title - ಕನ್ನಡ)</label>
+          <input type="text" id="heroTitleInputKn" />
+        </div>
+        <div class="form-group">
+          <label>ಸ್ವಾಗತ ಶೀರ್ಷಿಕೆ (Welcome Heading - ಕನ್ನಡ)</label>
+          <input type="text" id="welcomeHeadInputKn" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label>ಬ್ಯಾನರ್ ಉಪಶೀರ್ಷಿಕೆ (Hero Subtitle - ಕನ್ನಡ)</label>
+        <textarea id="heroSubInputKn" rows="2"></textarea>
+      </div>
+      <div class="form-group">
+        <label>ಸ್ವಾಗತ ಸಂದೇಶ (Welcome Description - ಕನ್ನಡ)</label>
+        <textarea id="bannerInputKn" rows="3"></textarea>
+      </div>
+    </div>
+
     <div class="modal-actions">
-      <button onclick="closeModal('bannerModal')">Cancel</button>
-      <button class="primary" onclick="saveWelcomeBanner()">Save Both</button>
+      <button type="button" onclick="closeModal('bannerModal')">Cancel</button>
+      <button type="button" class="primary" id="saveBannerBtn" onclick="saveWelcomeBanner()">Save Banner Settings</button>
     </div>
   </div>
 </div>
@@ -1674,6 +1882,20 @@
     </div>
 
     <div id="edPanelEn">
+      <div class="upload-strip">
+        <div class="upload-strip-info">
+          <strong>Upload English Article File (.txt / .md / .json)</strong><br />
+          Auto-fills Name, Sport(s), Milestones, Biography, Achievements &amp; Stats.
+        </div>
+        <div class="upload-strip-actions">
+          <label class="upload-file-label">
+            📄 Upload English File
+            <input type="file" id="enArticleFileInput" accept=".txt,.md,.json,text/plain,text/markdown,application/json" style="display:none;" onchange="handleArticleFileUpload(event, 'en')" />
+          </label>
+          <button type="button" onclick="downloadArticleTemplate('en')">⬇ English Template</button>
+        </div>
+        <div class="upload-status-msg" id="enUploadStatus"></div>
+      </div>
       <div class="form-row-2">
         <div class="form-group">
           <label>Athlete / Title Name (English) *</label>
@@ -1686,30 +1908,58 @@
       </div>
 
       <div class="form-group">
-        <label>Sport(s) — Multi-Select Tags</label>
+        <div class="tag-picker-head">
+          <label>Sport(s) — Add / Remove Tags</label>
+          <div class="tag-picker-tools">
+            <button type="button" class="tag-mini-btn" onclick="autoDetectEditorTags('sport')" title="Detect sports from article text">✨ Auto-Detect</button>
+            <button type="button" class="tag-mini-btn" onclick="clearEditorTags('sport')">✕ Clear</button>
+          </div>
+        </div>
         <div class="tag-picker-box">
           <div class="selected-tags-row" id="editorSelectedSports"></div>
           <div class="tag-checkbox-grid" id="editorSportsChecklist"></div>
           <div class="custom-tag-row">
-            <input type="text" id="customSportInput" placeholder="Add custom sport (e.g., Archery, Rowing)..." />
+            <input type="text" id="customSportInput" placeholder="Add custom sport (e.g., Archery, Rowing)..." onkeydown="if(event.key==='Enter'){event.preventDefault();addCustomSportTag();}" />
             <button type="button" class="soft-green" onclick="addCustomSportTag()">+ Add</button>
           </div>
         </div>
       </div>
 
       <div class="form-group">
-        <label>Category / Role — Multi-Select Tags</label>
+        <div class="tag-picker-head">
+          <label>Category / Role — Add / Remove Tags</label>
+          <div class="tag-picker-tools">
+            <button type="button" class="tag-mini-btn" onclick="autoDetectEditorTags('category')" title="Detect roles from article text">✨ Auto-Detect</button>
+            <button type="button" class="tag-mini-btn" onclick="clearEditorTags('category')">✕ Clear</button>
+          </div>
+        </div>
         <div class="tag-picker-box">
-          <div class="tag-checkbox-grid" id="editorCategoriesChecklist" style="max-height:105px;"></div>
+          <div class="selected-tags-row" id="editorSelectedCategories"></div>
+          <div class="tag-checkbox-grid" id="editorCategoriesChecklist" style="max-height:125px;"></div>
+          <div class="custom-tag-row">
+            <input type="text" id="customCategoryInput" placeholder="Add custom category/role (e.g., Administrator, Manager)..." onkeydown="if(event.key==='Enter'){event.preventDefault();addCustomCategoryTag();}" />
+            <button type="button" class="soft-green" onclick="addCustomCategoryTag()">+ Add</button>
+          </div>
         </div>
       </div>
 
       <div class="form-group">
-        <label>Milestones &amp; Major Awards — Multi-Select Tags</label>
+        <div class="tag-picker-head">
+          <label>Milestones &amp; Major Awards — Add / Remove Tags</label>
+          <div class="tag-picker-tools">
+            <button type="button" class="tag-mini-btn" onclick="autoDetectEditorTags('milestone')" title="Detect awards from article text">✨ Auto-Detect</button>
+            <button type="button" class="tag-mini-btn" onclick="clearEditorTags('milestone')">✕ Clear</button>
+          </div>
+        </div>
         <div class="tag-picker-box">
           <div class="selected-tags-row" id="editorSelectedMilestones"></div>
           <div class="tag-checkbox-grid" id="editorMilestonesChecklist"></div>
+          <div class="custom-tag-row">
+            <input type="text" id="customMilestoneInput" placeholder="Add custom milestone/award (e.g., Kodava Ratna, National Record)..." onkeydown="if(event.key==='Enter'){event.preventDefault();addCustomMilestoneTag();}" />
+            <button type="button" class="soft-green" onclick="addCustomMilestoneTag()">+ Add</button>
+          </div>
         </div>
+        <small style="color:var(--muted); display:block; margin-top:4px;">Tip: Click × on any tag or uncheck it to permanently remove auto-added items; once saved, removed tags will not come back.</small>
       </div>
 
       <div class="form-row-2">
@@ -1760,6 +2010,20 @@
     </div>
 
     <div id="edPanelKn" style="display:none;">
+      <div class="upload-strip">
+        <div class="upload-strip-info">
+          <strong>ಕನ್ನಡ ಲೇಖನ ಫೈಲ್ ಅಪ್‌ಲೋಡ್ (.txt / .md / .json)</strong><br />
+          ಹೆಸರು, ಕ್ರೀಡೆ, ಜನನ, ತಂಡಗಳು, ಸಾರಾಂಶ, ಜೀವನಚರಿತ್ರೆ, ಸಾಧನೆಗಳು ಮತ್ತು ಅಂಕಿಅಂಶಗಳನ್ನು ಸ್ವಯಂಚಾಲಿತವಾಗಿ ತುಂಬುತ್ತದೆ.
+        </div>
+        <div class="upload-strip-actions">
+          <label class="upload-file-label">
+            📄 ಕನ್ನಡ ಫೈಲ್ ಅಪ್‌ಲೋಡ್
+            <input type="file" id="knArticleFileInput" accept=".txt,.md,.json,text/plain,text/markdown,application/json" style="display:none;" onchange="handleArticleFileUpload(event, 'kn')" />
+          </label>
+          <button type="button" onclick="downloadArticleTemplate('kn')">⬇ ಕನ್ನಡ ಟೆಂಪ್ಲೇಟ್</button>
+        </div>
+        <div class="upload-status-msg" id="knUploadStatus"></div>
+      </div>
       <div class="form-row-2">
         <div class="form-group">
           <label>ಕ್ರೀಡಾಪಟುವಿನ ಹೆಸರು (Name in Kannada)</label>
@@ -1930,7 +2194,23 @@
   const DEFAULT_BANNER_EN = "From the misty hills of Kodagu to Olympic arenas and national podiums, explore the inspiring biographies of our district's finest players, athletes, coaches, and umpires.";
   const DEFAULT_BANNER_KN = "ಕೊಡಗಿನ ಮಂಜಿನ ಬೆಟ್ಟಗಳಿಂದ ಒಲಿಂಪಿಕ್ ಮೈದಾನಗಳು ಮತ್ತು ರಾಷ್ಟ್ರೀಯ ವೇದಿಕೆಗಳವರೆಗೆ — ನಮ್ಮ ಜಿಲ್ಲೆಯ ಶ್ರೇಷ್ಠ ಕ್ರೀಡಾಪಟುಗಳು, ತರಬೇತುದಾರರು ಮತ್ತು ಅಂಪೈರ್‌ಗಳ ಸ್ಫೂರ್ತಿದಾಯಕ ಜೀವನ ಚರಿತ್ರೆಗಳನ್ನು ಅನ್ವೇಷಿಸಿ.";
 
-  let bannerData = { en: DEFAULT_BANNER_EN, kn: DEFAULT_BANNER_KN };
+  const DEFAULT_SITE_SETTINGS = {
+    hideBanner: false,
+    bannerImage: "banner.jpg",
+    brandSubEn: "The Sports Biography Encyclopedia Of Kodagu",
+    brandSubKn: "ಕೊಡಗಿನ ಕ್ರೀಡಾ ಜೀವನ ಚರಿತ್ರೆಗಳ ವಿಶ್ವಕೋಶ",
+    heroKickerEn: "KODAGU • A TIMELESS SPORTING LEGACY",
+    heroKickerKn: "ಕೊಡಗು • ಅಜರಾಮರ ಕ್ರೀಡಾ ಪರಂಪರೆ",
+    heroTitleEn: "Kodagu SportsPedia",
+    heroTitleKn: "ಕೊಡಗು ಸ್ಪೋರ್ಟ್ಸ್‌ಪೀಡಿಯಾ",
+    heroSubEn: "A dedicated archive celebrating the journeys, milestones, and sporting spirit of Kodagu's sportspersons.",
+    heroSubKn: "ಕೊಡಗಿನ ಕ್ರೀಡಾಪಟುಗಳ ಪಯಣ, ಮೈಲಿಗಲ್ಲುಗಳು ಮತ್ತು ಕ್ರೀಡಾ ಸ್ಫೂರ್ತಿಯನ್ನು ಆಚರಿಸುವ ಡಿಜಿಟಲ್ ಸಂಗ್ರಹ.",
+    welcomeHeadEn: "Welcome to Kodagu SportsPedia – Celebrating the Sporting Pride of Coorg",
+    welcomeHeadKn: "ಕೊಡಗು ಸ್ಪೋರ್ಟ್ಸ್‌ಪೀಡಿಯಾಗೆ ಸ್ವಾಗತ – ಕೊಡಗಿನ ಕ್ರೀಡಾ ಹೆಮ್ಮೆಯ ಆಚರಣೆ",
+    welcomeTextEn: DEFAULT_BANNER_EN,
+    welcomeTextKn: DEFAULT_BANNER_KN
+  };
+  let siteSettings = { ...DEFAULT_SITE_SETTINGS };
 
   let allArticles = [];
   let currentLang = localStorage.getItem("ksp_lang") || "en";
@@ -2134,9 +2414,49 @@
     showToast._t = setTimeout(() => el.classList.remove("show"), 2600);
   }
 
+  function escapeJsAttr(str = "") {
+    return escapeHtml(String(str).replace(/\\/g, "\\\\").replace(/'/g, "\\'"));
+  }
+
   function formatSportLabel(sportName) {
     if (currentLang !== "kn") return sportName;
-    return SPORT_LABELS_KN[sportName.toLowerCase()] || sportName;
+    return SPORT_LABELS_KN[String(sportName || "").toLowerCase()] || sportName;
+  }
+
+  function formatMilestoneLabel(key) {
+    const rule = MILESTONE_RULES.find(r => r.key === key);
+    if (rule) return currentLang === "kn" ? rule.kn : rule.en;
+    return String(key || "");
+  }
+
+  function formatCategoryLabel(key) {
+    const rule = CATEGORY_RULES.find(r => r.key === key);
+    if (rule) return currentLang === "kn" ? rule.kn : rule.en;
+    return String(key || "");
+  }
+
+  function getAllMilestoneOptions(extraKeys = []) {
+    const opts = MILESTONE_RULES.map(r => ({ key: r.key, en: r.en, kn: r.kn }));
+    const known = new Set(opts.map(o => o.key));
+    const extras = new Set(extraKeys);
+    allArticles.forEach(a => (a._milestones || []).forEach(k => extras.add(k)));
+    Array.from(extras)
+      .filter(k => k && !known.has(k))
+      .sort((a, b) => a.localeCompare(b))
+      .forEach(k => opts.push({ key: k, en: k, kn: k }));
+    return opts;
+  }
+
+  function getAllCategoryOptions(extraKeys = []) {
+    const opts = CATEGORY_RULES.map(r => ({ key: r.key, en: r.en, kn: r.kn }));
+    const known = new Set(opts.map(o => o.key));
+    const extras = new Set(extraKeys);
+    allArticles.forEach(a => (a._categories || []).forEach(k => extras.add(k)));
+    Array.from(extras)
+      .filter(k => k && !known.has(k))
+      .sort((a, b) => a.localeCompare(b))
+      .forEach(k => opts.push({ key: k, en: k, kn: k }));
+    return opts;
   }
 
   function toParaArray(val) {
@@ -2159,12 +2479,15 @@
     }));
   }
 
-  function extractSportsTags(art) {
-    if (Array.isArray(art.sports) && art.sports.length > 0) {
-      return Array.from(new Set(art.sports.map(s => String(s).trim()).filter(Boolean)));
+  function extractSportsTags(art, { forceAuto = false } = {}) {
+    if (!forceAuto && (art.sportsManual === true || Array.isArray(art.sports))) {
+      return Array.from(new Set((art.sports || []).map(s => String(s).trim()).filter(Boolean)));
     }
     const raw = String(art.sport || "").trim();
-    if (!raw) return [];
+    const bioFallback = forceAuto
+      ? `${raw} ${art.name || ""} ${art.teams || ""} ${art.summary || ""} ${toParaArray(art.biography).join(" ")}`.trim()
+      : raw;
+    if (!bioFallback) return [];
 
     const found = new Set();
     const lower = raw.toLowerCase();
@@ -2192,10 +2515,10 @@
       { label: "Kabaddi", regex: /\bkabaddi\b/i }
     ];
 
-    knownMatchers.forEach(m => { if (m.regex.test(raw)) found.add(m.label); });
-    if (/\btennis\b/i.test(raw.replace(/table\s+tennis/gi, ""))) found.add("Tennis");
+    knownMatchers.forEach(m => { if (m.regex.test(bioFallback)) found.add(m.label); });
+    if (/\btennis\b/i.test(bioFallback.replace(/table\s+tennis/gi, ""))) found.add("Tennis");
 
-    if (found.size === 0 && !/^(commentator|coach|umpire|referee|tournament)$/i.test(lower)) {
+    if (found.size === 0 && raw && !/^(commentator|coach|umpire|referee|tournament)$/i.test(lower)) {
       raw.split(/[,&/]+/).forEach(part => {
         const cleaned = part
           .replace(/\(.*?\)/g, "")
@@ -2207,9 +2530,9 @@
     return Array.from(found);
   }
 
-  function extractCategoryTags(art, sportsTags) {
-    if (Array.isArray(art.categories) && art.categories.length > 0) {
-      return Array.from(new Set(art.categories));
+  function extractCategoryTags(art, sportsTags, { forceAuto = false } = {}) {
+    if (!forceAuto && (art.categoriesManual === true || Array.isArray(art.categories))) {
+      return Array.from(new Set((art.categories || []).map(c => String(c).trim()).filter(Boolean)));
     }
     const found = new Set();
     const kn = art.kn || {};
@@ -2223,14 +2546,18 @@
     if (/\bcoach\b|ತರಬೇತುದಾರ/i.test(fullText)) found.add("coach");
     if (/\bumpire\b|\breferee\b|ಅಂಪೈರ್|ರೆಫರಿ/i.test(fullText)) found.add("umpire");
 
-    if (!found.has("tournament") && (found.size === 0 || sportsTags.length > 0)) {
+    if (!found.has("tournament") && (found.size === 0 || (sportsTags && sportsTags.length > 0))) {
       found.add("player");
     }
     return Array.from(found);
   }
 
-  function extractMilestoneKeys(art) {
-    const keys = new Set(Array.isArray(art.milestones) ? art.milestones : []);
+  function extractMilestoneKeys(art, { forceAuto = false } = {}) {
+    // Once an article has manually saved milestones (even an empty array []), NEVER auto-re-add removed ones
+    if (!forceAuto && (art.milestonesManual === true || Array.isArray(art.milestones))) {
+      return Array.from(new Set((art.milestones || []).map(m => String(m).trim()).filter(Boolean)));
+    }
+    const keys = new Set();
     const kn = art.kn || {};
     const parts = [
       art.summary || "",
@@ -2397,6 +2724,8 @@
 
     document.getElementById("adminBar").classList.toggle("visible", isAdmin);
     document.getElementById("adminWelcomeControl").style.display = isAdmin ? "inline-flex" : "none";
+    const heroAdminBar = document.getElementById("heroAdminBar");
+    if (heroAdminBar) heroAdminBar.classList.toggle("visible", isAdmin);
     document.getElementById("adminBtn").textContent = isAdmin ? "Admin ✓" : i18n[currentLang].admin;
 
     const readerWrap = document.getElementById("readerStatusWrap");
@@ -2490,10 +2819,6 @@
     const year = new Date().getFullYear();
 
     document.getElementById("siteTitle").textContent = t.siteTitle;
-    document.getElementById("siteSubtitle").textContent = t.siteSubtitle;
-    document.getElementById("heroTitle").textContent = t.siteTitle;
-    document.getElementById("heroSubtitle").textContent = t.heroSubtitle;
-    document.getElementById("welcomeHeading").textContent = t.welcomeHeading;
     document.getElementById("langToggleBtn").textContent = currentLang === "en" ? "ಕನ್ನಡ" : "English";
     document.getElementById("searchInput").placeholder = t.searchPlaceholder;
     document.getElementById("footerCopyright").textContent = t.footerCopy.replace("{year}", year);
@@ -2506,51 +2831,255 @@
       const key = el.getAttribute("data-i18n");
       if (t[key]) el.textContent = t[key];
     });
+
+    renderWelcomeBanner();
+  }
+
+  function syncHeroVisibility() {
+    const heroEl = document.getElementById("heroSection");
+    if (!heroEl) return;
+    if (activeArticleId || siteSettings.hideBanner) {
+      heroEl.style.display = "none";
+    } else {
+      heroEl.style.display = "flex";
+    }
+    const label = siteSettings.hideBanner ? "👁 Show Banner" : "🙈 Hide Banner";
+    const b1 = document.getElementById("adminHideBannerBtn");
+    const b2 = document.getElementById("heroHideBtn");
+    if (b1) b1.textContent = label;
+    if (b2) b2.textContent = label;
   }
 
   async function loadWelcomeBanner() {
-    renderWelcomeBanner();
     try {
-      const doc = await db.collection("settings").doc("banner").get();
-      if (doc.exists) {
-        const d = doc.data();
-        if (d.textEn || d.text) bannerData.en = d.textEn || d.text;
-        if (d.textKn) bannerData.kn = d.textKn;
-        renderWelcomeBanner();
+      const cached = JSON.parse(localStorage.getItem("ksp_site_settings") || "null");
+      if (cached && typeof cached === "object") {
+        siteSettings = { ...DEFAULT_SITE_SETTINGS, ...cached };
       }
-      const siteDoc = await db.collection("settings").doc("site").get();
-      if (siteDoc.exists) {
-        const s = siteDoc.data();
-        if (s.brandSub && currentLang === "en") document.getElementById("siteSubtitle").textContent = s.brandSub;
-        if (s.kodaguTag && currentLang === "en") document.getElementById("heroKicker").textContent = s.kodaguTag;
-        if (s.bannerSub && currentLang === "en") document.getElementById("heroSubtitle").textContent = s.bannerSub;
+    } catch (e) {}
+    renderWelcomeBanner();
+
+    try {
+      const [siteRes, bannerRes] = await Promise.allSettled([
+        db.collection("settings").doc("site").get(),
+        db.collection("settings").doc("banner").get()
+      ]);
+
+      const merged = { ...siteSettings };
+
+      if (bannerRes.status === "fulfilled" && bannerRes.value.exists) {
+        const b = bannerRes.value.data() || {};
+        if (b.textEn || b.text) merged.welcomeTextEn = b.textEn || b.text;
+        if (b.textKn) merged.welcomeTextKn = b.textKn;
+        if (typeof b.hideBanner === "boolean") merged.hideBanner = b.hideBanner;
+        if (b.bannerImage) merged.bannerImage = b.bannerImage;
       }
-    } catch (e) { console.warn("Banner fetch skipped:", e.message); }
+
+      if (siteRes.status === "fulfilled" && siteRes.value.exists) {
+        const s = siteRes.value.data() || {};
+        if (typeof s.hideBanner === "boolean") merged.hideBanner = s.hideBanner;
+        if (typeof s.bannerHidden === "boolean") merged.hideBanner = s.bannerHidden;
+        if (s.bannerImage || s.bannerUrl) merged.bannerImage = s.bannerImage || s.bannerUrl;
+        if (s.brandSubEn || s.brandSub) merged.brandSubEn = s.brandSubEn || s.brandSub;
+        if (s.brandSubKn) merged.brandSubKn = s.brandSubKn;
+        if (s.heroKickerEn || s.kodaguTag) merged.heroKickerEn = s.heroKickerEn || s.kodaguTag;
+        if (s.heroKickerKn) merged.heroKickerKn = s.heroKickerKn;
+        if (s.heroTitleEn || s.bannerTitle) merged.heroTitleEn = s.heroTitleEn || s.bannerTitle;
+        if (s.heroTitleKn) merged.heroTitleKn = s.heroTitleKn;
+        if (s.heroSubEn || s.bannerSub) merged.heroSubEn = s.heroSubEn || s.bannerSub;
+        if (s.heroSubKn) merged.heroSubKn = s.heroSubKn;
+        if (s.welcomeHeadEn || s.welcomeHeading) merged.welcomeHeadEn = s.welcomeHeadEn || s.welcomeHeading;
+        if (s.welcomeHeadKn) merged.welcomeHeadKn = s.welcomeHeadKn;
+        if (s.welcomeTextEn || s.welcomeText) merged.welcomeTextEn = s.welcomeTextEn || s.welcomeText;
+        if (s.welcomeTextKn) merged.welcomeTextKn = s.welcomeTextKn;
+      }
+
+      siteSettings = merged;
+      localStorage.setItem("ksp_site_settings", JSON.stringify(siteSettings));
+      renderWelcomeBanner();
+    } catch (e) {
+      console.warn("Banner fetch skipped:", e.message);
+    }
   }
 
   function renderWelcomeBanner() {
-    const text = currentLang === "kn" ? (bannerData.kn || bannerData.en) : (bannerData.en || bannerData.kn);
-    document.getElementById("welcomeText").innerHTML = text;
+    const isKn = currentLang === "kn";
+    const s = siteSettings;
+
+    document.getElementById("siteSubtitle").textContent = isKn
+      ? (s.brandSubKn || s.brandSubEn || DEFAULT_SITE_SETTINGS.brandSubKn)
+      : (s.brandSubEn || DEFAULT_SITE_SETTINGS.brandSubEn);
+
+    document.getElementById("heroKicker").textContent = isKn
+      ? (s.heroKickerKn || s.heroKickerEn || DEFAULT_SITE_SETTINGS.heroKickerKn)
+      : (s.heroKickerEn || DEFAULT_SITE_SETTINGS.heroKickerEn);
+
+    document.getElementById("heroTitle").textContent = isKn
+      ? (s.heroTitleKn || s.heroTitleEn || DEFAULT_SITE_SETTINGS.heroTitleKn)
+      : (s.heroTitleEn || DEFAULT_SITE_SETTINGS.heroTitleEn);
+
+    document.getElementById("heroSubtitle").textContent = isKn
+      ? (s.heroSubKn || s.heroSubEn || DEFAULT_SITE_SETTINGS.heroSubKn)
+      : (s.heroSubEn || DEFAULT_SITE_SETTINGS.heroSubEn);
+
+    document.getElementById("welcomeHeading").textContent = isKn
+      ? (s.welcomeHeadKn || s.welcomeHeadEn || DEFAULT_SITE_SETTINGS.welcomeHeadKn)
+      : (s.welcomeHeadEn || DEFAULT_SITE_SETTINGS.welcomeHeadEn);
+
+    document.getElementById("welcomeText").innerHTML = isKn
+      ? (s.welcomeTextKn || s.welcomeTextEn || DEFAULT_BANNER_KN)
+      : (s.welcomeTextEn || s.welcomeTextKn || DEFAULT_BANNER_EN);
+
+    const bgImg = document.getElementById("heroBgImg");
+    if (bgImg) {
+      const targetSrc = (s.bannerImage || "banner.jpg").trim();
+      bgImg.style.display = "block";
+      if (bgImg.getAttribute("src") !== targetSrc) bgImg.setAttribute("src", targetSrc);
+    }
+
+    syncHeroVisibility();
+  }
+
+  function switchBannerTab(tab) {
+    const isEn = tab === "en";
+    document.getElementById("banPanelEn").style.display = isEn ? "block" : "none";
+    document.getElementById("banPanelKn").style.display = isEn ? "none" : "block";
+    document.getElementById("banTabEnBtn").classList.toggle("primary", isEn);
+    document.getElementById("banTabKnBtn").classList.toggle("primary", !isEn);
   }
 
   function openBannerEditor() {
-    document.getElementById("bannerInputEn").value = bannerData.en || "";
-    document.getElementById("bannerInputKn").value = bannerData.kn || "";
+    if (!isAdmin) return alert("Please sign in as Admin to edit the banner.");
+    switchBannerTab(currentLang === "kn" ? "kn" : "en");
+    const s = siteSettings;
+    document.getElementById("bannerHideCheck").checked = Boolean(s.hideBanner);
+    document.getElementById("bannerImageUrl").value = s.bannerImage || "banner.jpg";
+    document.getElementById("bannerImageFile").value = "";
+
+    document.getElementById("brandSubInputEn").value = s.brandSubEn || "";
+    document.getElementById("heroKickerInputEn").value = s.heroKickerEn || "";
+    document.getElementById("heroTitleInputEn").value = s.heroTitleEn || "";
+    document.getElementById("heroSubInputEn").value = s.heroSubEn || "";
+    document.getElementById("welcomeHeadInputEn").value = s.welcomeHeadEn || "";
+    document.getElementById("bannerInputEn").value = s.welcomeTextEn || "";
+
+    document.getElementById("brandSubInputKn").value = s.brandSubKn || "";
+    document.getElementById("heroKickerInputKn").value = s.heroKickerKn || "";
+    document.getElementById("heroTitleInputKn").value = s.heroTitleKn || "";
+    document.getElementById("heroSubInputKn").value = s.heroSubKn || "";
+    document.getElementById("welcomeHeadInputKn").value = s.welcomeHeadKn || "";
+    document.getElementById("bannerInputKn").value = s.welcomeTextKn || "";
+
     openModal("bannerModal");
   }
 
-  async function saveWelcomeBanner() {
-    const newEn = document.getElementById("bannerInputEn").value.trim() || DEFAULT_BANNER_EN;
-    const newKn = document.getElementById("bannerInputKn").value.trim() || DEFAULT_BANNER_KN;
+  function resetBannerDefaults() {
+    if (!confirm("Reset banner text and image fields in this form back to defaults?")) return;
+    const d = DEFAULT_SITE_SETTINGS;
+    document.getElementById("bannerHideCheck").checked = false;
+    document.getElementById("bannerImageUrl").value = d.bannerImage;
+    document.getElementById("brandSubInputEn").value = d.brandSubEn;
+    document.getElementById("heroKickerInputEn").value = d.heroKickerEn;
+    document.getElementById("heroTitleInputEn").value = d.heroTitleEn;
+    document.getElementById("heroSubInputEn").value = d.heroSubEn;
+    document.getElementById("welcomeHeadInputEn").value = d.welcomeHeadEn;
+    document.getElementById("bannerInputEn").value = d.welcomeTextEn;
+
+    document.getElementById("brandSubInputKn").value = d.brandSubKn;
+    document.getElementById("heroKickerInputKn").value = d.heroKickerKn;
+    document.getElementById("heroTitleInputKn").value = d.heroTitleKn;
+    document.getElementById("heroSubInputKn").value = d.heroSubKn;
+    document.getElementById("welcomeHeadInputKn").value = d.welcomeHeadKn;
+    document.getElementById("bannerInputKn").value = d.welcomeTextKn;
+  }
+
+  async function persistSiteSettings(nextSettings) {
+    const now = Date.now();
+    const sitePayload = {
+      ...nextSettings,
+      bannerHidden: nextSettings.hideBanner,
+      brandSub: nextSettings.brandSubEn,
+      kodaguTag: nextSettings.heroKickerEn,
+      bannerTitle: nextSettings.heroTitleEn,
+      bannerSub: nextSettings.heroSubEn,
+      welcomeHeading: nextSettings.welcomeHeadEn,
+      welcomeText: nextSettings.welcomeTextEn,
+      updatedAt: now
+    };
+    const bannerPayload = {
+      textEn: nextSettings.welcomeTextEn,
+      textKn: nextSettings.welcomeTextKn,
+      hideBanner: nextSettings.hideBanner,
+      bannerImage: nextSettings.bannerImage,
+      updatedAt: now
+    };
+
+    const [rSite, rBanner] = await Promise.allSettled([
+      db.collection("settings").doc("site").set(sitePayload, { merge: true }),
+      db.collection("settings").doc("banner").set(bannerPayload, { merge: true })
+    ]);
+
+    if (rSite.status === "rejected" && rBanner.status === "rejected") {
+      throw rSite.reason || rBanner.reason;
+    }
+
+    siteSettings = { ...nextSettings };
+    localStorage.setItem("ksp_site_settings", JSON.stringify(siteSettings));
+    renderWelcomeBanner();
+  }
+
+  async function quickToggleHideBanner() {
+    if (!isAdmin) return alert("Please sign in as Admin first.");
+    const next = { ...siteSettings, hideBanner: !siteSettings.hideBanner };
     try {
-      await db.collection("settings").doc("banner").set({
-        textEn: newEn, textKn: newKn, updatedAt: Date.now()
-      }, { merge: true });
-      bannerData = { en: newEn, kn: newKn };
-      renderWelcomeBanner();
+      await persistSiteSettings(next);
+      showToast(next.hideBanner ? "Hero banner hidden for all visitors" : "Hero banner visible again");
+    } catch (err) {
+      alert("Could not update banner visibility: " + err.message + "\n\nCheck your Firestore Rules to ensure admin writes are allowed on /settings/{doc}.");
+    }
+  }
+
+  async function saveWelcomeBanner() {
+    if (!isAdmin) return alert("Admin privileges required.");
+    const btn = document.getElementById("saveBannerBtn");
+    btn.disabled = true;
+    btn.textContent = "Saving...";
+
+    try {
+      let bannerImage = document.getElementById("bannerImageUrl").value.trim() || "banner.jpg";
+      const fileInput = document.getElementById("bannerImageFile");
+      const file = fileInput && fileInput.files && fileInput.files[0];
+      if (file) {
+        bannerImage = await uploadToCloudinary(file);
+      }
+
+      const d = DEFAULT_SITE_SETTINGS;
+      const next = {
+        hideBanner: document.getElementById("bannerHideCheck").checked,
+        bannerImage,
+        brandSubEn: document.getElementById("brandSubInputEn").value.trim() || d.brandSubEn,
+        brandSubKn: document.getElementById("brandSubInputKn").value.trim() || d.brandSubKn,
+        heroKickerEn: document.getElementById("heroKickerInputEn").value.trim() || d.heroKickerEn,
+        heroKickerKn: document.getElementById("heroKickerInputKn").value.trim() || d.heroKickerKn,
+        heroTitleEn: document.getElementById("heroTitleInputEn").value.trim() || d.heroTitleEn,
+        heroTitleKn: document.getElementById("heroTitleInputKn").value.trim() || d.heroTitleKn,
+        heroSubEn: document.getElementById("heroSubInputEn").value.trim() || d.heroSubEn,
+        heroSubKn: document.getElementById("heroSubInputKn").value.trim() || d.heroSubKn,
+        welcomeHeadEn: document.getElementById("welcomeHeadInputEn").value.trim() || d.welcomeHeadEn,
+        welcomeHeadKn: document.getElementById("welcomeHeadInputKn").value.trim() || d.welcomeHeadKn,
+        welcomeTextEn: document.getElementById("bannerInputEn").value.trim() || d.welcomeTextEn,
+        welcomeTextKn: document.getElementById("bannerInputKn").value.trim() || d.welcomeTextKn
+      };
+
+      await persistSiteSettings(next);
       closeModal("bannerModal");
-      showToast("Welcome banner saved");
-    } catch (err) { alert("Update failed: " + err.message); }
+      showToast("Banner & tagline settings saved!");
+    } catch (err) {
+      alert("Banner save failed: " + err.message + "\n\nMake sure your Firestore Rules allow your admin email to write to /settings/{doc}.");
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "Save Banner Settings";
+    }
   }
 
   async function loadArticles() {
@@ -2642,8 +3171,8 @@
 
   function selectAllInFilter(group) {
     if (group === "sport") getAllUniqueSports().forEach(s => selectedSports.add(s));
-    else if (group === "milestone") MILESTONE_RULES.forEach(r => selectedMilestones.add(r.key));
-    else CATEGORY_RULES.forEach(r => selectedCategories.add(r.key));
+    else if (group === "milestone") getAllMilestoneOptions().forEach(r => selectedMilestones.add(r.key));
+    else getAllCategoryOptions().forEach(r => selectedCategories.add(r.key));
     applyFilters();
   }
 
@@ -2697,7 +3226,7 @@
 
     const msPool = allArticles.filter(a => matchesCriteria(a, { ignoreMilestone: true }));
     const msSearch = (document.getElementById("milestonePanelSearch").value || "").trim().toLowerCase();
-    document.getElementById("milestoneOptionsList").innerHTML = MILESTONE_RULES
+    document.getElementById("milestoneOptionsList").innerHTML = getAllMilestoneOptions()
       .filter(r => !msSearch || r.en.toLowerCase().includes(msSearch) || r.kn.toLowerCase().includes(msSearch))
       .map(r => {
         const count = msPool.filter(a => a._milestones.includes(r.key)).length;
@@ -2706,7 +3235,7 @@
         return `
           <label class="ms-option ${checked ? "checked" : ""} ${count === 0 ? "zero-count" : ""}">
             <span class="ms-option-left">
-              <input type="checkbox" ${checked ? "checked" : ""} onchange="toggleFilterSelection('milestone', '${r.key}')" />
+              <input type="checkbox" ${checked ? "checked" : ""} onchange="toggleFilterSelection('milestone', '${escapeJsAttr(r.key)}')" />
               <span class="ms-option-name">${escapeHtml(label)}</span>
             </span>
             <span class="ms-option-count">${count}</span>
@@ -2718,19 +3247,18 @@
     const msTxt = document.getElementById("milestoneTriggerText");
     if (selectedMilestones.size === 0) msTxt.textContent = `${t.milestoneFilterLabel}: ${t.allLabel}`;
     else if (selectedMilestones.size === 1) {
-      const rule = MILESTONE_RULES.find(r => r.key === Array.from(selectedMilestones)[0]);
-      msTxt.textContent = rule ? (currentLang === "kn" ? rule.kn : rule.en) : "";
+      msTxt.textContent = formatMilestoneLabel(Array.from(selectedMilestones)[0]);
     } else msTxt.textContent = `${t.milestoneFilterLabel} (${selectedMilestones.size})`;
 
     const catPool = allArticles.filter(a => matchesCriteria(a, { ignoreCategory: true }));
-    document.getElementById("categoryOptionsList").innerHTML = CATEGORY_RULES.map(r => {
+    document.getElementById("categoryOptionsList").innerHTML = getAllCategoryOptions().map(r => {
       const count = catPool.filter(a => a._categories.includes(r.key)).length;
       const checked = selectedCategories.has(r.key);
       const label = currentLang === "kn" ? r.kn : r.en;
       return `
         <label class="ms-option ${checked ? "checked" : ""} ${count === 0 ? "zero-count" : ""}">
           <span class="ms-option-left">
-            <input type="checkbox" ${checked ? "checked" : ""} onchange="toggleFilterSelection('category', '${r.key}')" />
+            <input type="checkbox" ${checked ? "checked" : ""} onchange="toggleFilterSelection('category', '${escapeJsAttr(r.key)}')" />
             <span class="ms-option-name">${escapeHtml(label)}</span>
           </span>
           <span class="ms-option-count">${count}</span>
@@ -2742,8 +3270,7 @@
     const catTxt = document.getElementById("categoryTriggerText");
     if (selectedCategories.size === 0) catTxt.textContent = `${t.categoryFilterLabel}: ${t.allLabel}`;
     else if (selectedCategories.size === 1) {
-      const rule = CATEGORY_RULES.find(r => r.key === Array.from(selectedCategories)[0]);
-      catTxt.textContent = rule ? (currentLang === "kn" ? rule.kn : rule.en) : "";
+      catTxt.textContent = formatCategoryLabel(Array.from(selectedCategories)[0]);
     } else catTxt.textContent = `${t.categoryFilterLabel} (${selectedCategories.size})`;
   }
 
@@ -2758,12 +3285,10 @@
       chips.push(`<span class="filter-chip">${escapeHtml(formatSportLabel(s))} <button onclick="toggleFilterSelection('sport', '${escapeHtml(s).replace(/'/g, "\\'")}')">×</button></span>`);
     });
     selectedMilestones.forEach(k => {
-      const r = MILESTONE_RULES.find(x => x.key === k);
-      chips.push(`<span class="filter-chip gold">🏅 ${escapeHtml(r ? (currentLang === "kn" ? r.kn : r.en) : k)} <button onclick="toggleFilterSelection('milestone', '${k}')">×</button></span>`);
+      chips.push(`<span class="filter-chip gold">🏅 ${escapeHtml(formatMilestoneLabel(k))} <button onclick="toggleFilterSelection('milestone', '${escapeJsAttr(k)}')">×</button></span>`);
     });
     selectedCategories.forEach(k => {
-      const r = CATEGORY_RULES.find(x => x.key === k);
-      chips.push(`<span class="filter-chip">${escapeHtml(r ? (currentLang === "kn" ? r.kn : r.en) : k)} <button onclick="toggleFilterSelection('category', '${k}')">×</button></span>`);
+      chips.push(`<span class="filter-chip">${escapeHtml(formatCategoryLabel(k))} <button onclick="toggleFilterSelection('category', '${escapeJsAttr(k)}')">×</button></span>`);
     });
     if (showOnlyBookmarks) chips.push(`<span class="filter-chip gold">★ ${t.saved} <button onclick="toggleBookmarkView()">×</button></span>`);
 
@@ -2873,13 +3398,10 @@
       const sportBadges = art._sports.slice(0, 2).map(s =>
         `<span class="badge sport">${escapeHtml(formatSportLabel(s))}</span>`
       );
-      const milestoneObjs = art._milestones
-        .map(k => MILESTONE_RULES.find(r => r.key === k))
-        .filter(Boolean);
-      const visibleMs = milestoneObjs.slice(0, 2).map(m =>
-        `<span class="badge milestone">${escapeHtml(currentLang === "kn" ? m.kn : m.en)}</span>`
+      const visibleMs = art._milestones.slice(0, 2).map(k =>
+        `<span class="badge milestone">${escapeHtml(formatMilestoneLabel(k))}</span>`
       );
-      const extraCount = Math.max(0, art._sports.length - 2) + Math.max(0, milestoneObjs.length - 2);
+      const extraCount = Math.max(0, art._sports.length - 2) + Math.max(0, art._milestones.length - 2);
       const extraBadge = extraCount > 0 ? `<span class="badge more">+${extraCount}</span>` : "";
 
       const initials = (title || "KS").split(/\s+/).map(w => w[0] || "").slice(0, 2).join("").toUpperCase();
@@ -2934,7 +3456,7 @@
     history.pushState("", document.title, window.location.pathname + window.location.search);
     document.getElementById("articleView").classList.remove("active");
     document.getElementById("homeSection").style.display = "block";
-    document.getElementById("heroSection").style.display = "flex";
+    syncHeroVisibility();
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
@@ -2985,10 +3507,9 @@
       noticeEl.style.display = "none";
     }
 
-    const milestoneObjs = art._milestones.map(k => MILESTONE_RULES.find(r => r.key === k)).filter(Boolean);
     document.getElementById("viewBadges").innerHTML =
       art._sports.map(s => `<span class="badge sport">${escapeHtml(formatSportLabel(s))}</span>`).join("") +
-      milestoneObjs.map(m => `<span class="badge milestone">${escapeHtml(isKn ? m.kn : m.en)}</span>`).join("");
+      art._milestones.map(k => `<span class="badge milestone">${escapeHtml(formatMilestoneLabel(k))}</span>`).join("");
 
     document.getElementById("viewTitle").textContent = title;
     const sportDisp = (isKn && art._sportKn) ? art._sportKn : art._sports.map(formatSportLabel).join(", ");
@@ -3078,10 +3599,7 @@
     capEl.textContent = art._photoCaption || "";
     capEl.style.display = art._photoCaption ? "block" : "none";
 
-    const categoryNames = art._categories
-      .map(k => CATEGORY_RULES.find(r => r.key === k))
-      .filter(Boolean)
-      .map(c => isKn ? c.kn : c.en);
+    const categoryNames = art._categories.map(k => formatCategoryLabel(k)).filter(Boolean);
 
     const bornVal = isKn ? (art._bornKn || art._bornEn) : art._bornEn;
     const teamsVal = isKn ? (art._teamsKn || art._teamsEn) : art._teamsEn;
@@ -3114,7 +3632,7 @@
     if (updateHash) history.pushState("", document.title, window.location.pathname + window.location.search);
     document.getElementById("articleView").classList.remove("active");
     document.getElementById("homeSection").style.display = "block";
-    document.getElementById("heroSection").style.display = "flex";
+    syncHeroVisibility();
   }
 
   function openLightbox(url, caption) {
@@ -3229,37 +3747,51 @@
   }
 
   function renderEditorTagPickers() {
+    // 1. Sports
     const allKnownSports = Array.from(new Set([...STANDARD_SPORTS, ...getAllUniqueSports(), ...Array.from(editorSportsSet)])).sort((a, b) => a.localeCompare(b));
     document.getElementById("editorSelectedSports").innerHTML = editorSportsSet.size
       ? Array.from(editorSportsSet).map(s =>
-          `<span class="tag-chip-removable">${escapeHtml(s)} <button type="button" onclick="toggleEditorSport('${escapeHtml(s).replace(/'/g, "\\'")}')">×</button></span>`
+          `<span class="tag-chip-removable">${escapeHtml(s)} <button type="button" title="Remove" onclick="toggleEditorSport('${escapeJsAttr(s)}')">×</button></span>`
         ).join("")
-      : `<span style="font-size:0.8rem; color:var(--muted);">No sports selected yet — tick one or more below</span>`;
+      : `<span style="font-size:0.8rem; color:var(--muted);">No sports selected — tick below or add a custom sport</span>`;
 
     document.getElementById("editorSportsChecklist").innerHTML = allKnownSports.map(s => `
       <label class="tag-check-item">
-        <input type="checkbox" ${editorSportsSet.has(s) ? "checked" : ""} onchange="toggleEditorSport('${escapeHtml(s).replace(/'/g, "\\'")}')" />
+        <input type="checkbox" ${editorSportsSet.has(s) ? "checked" : ""} onchange="toggleEditorSport('${escapeJsAttr(s)}')" />
         <span>${escapeHtml(s)}</span>
       </label>
     `).join("");
 
-    document.getElementById("editorCategoriesChecklist").innerHTML = CATEGORY_RULES.map(c => `
+    // 2. Categories / Roles (standard + custom)
+    const allCats = getAllCategoryOptions(Array.from(editorCategoriesSet));
+    document.getElementById("editorSelectedCategories").innerHTML = editorCategoriesSet.size
+      ? Array.from(editorCategoriesSet).map(k => {
+          const r = CATEGORY_RULES.find(x => x.key === k);
+          const lbl = r ? r.en : k;
+          return `<span class="tag-chip-removable cat">${escapeHtml(lbl)} <button type="button" title="Remove" onclick="toggleEditorCategory('${escapeJsAttr(k)}')">×</button></span>`;
+        }).join("")
+      : `<span style="font-size:0.8rem; color:var(--muted);">No category selected — tick below or add a custom role</span>`;
+
+    document.getElementById("editorCategoriesChecklist").innerHTML = allCats.map(c => `
       <label class="tag-check-item">
-        <input type="checkbox" ${editorCategoriesSet.has(c.key) ? "checked" : ""} onchange="toggleEditorCategory('${c.key}')" />
+        <input type="checkbox" ${editorCategoriesSet.has(c.key) ? "checked" : ""} onchange="toggleEditorCategory('${escapeJsAttr(c.key)}')" />
         <span>${escapeHtml(c.en)}</span>
       </label>
     `).join("");
 
+    // 3. Milestones & Awards (standard + custom)
+    const allMs = getAllMilestoneOptions(Array.from(editorMilestonesSet));
     document.getElementById("editorSelectedMilestones").innerHTML = editorMilestonesSet.size
       ? Array.from(editorMilestonesSet).map(k => {
           const r = MILESTONE_RULES.find(x => x.key === k);
-          return `<span class="tag-chip-removable gold">${escapeHtml(r ? r.en : k)} <button type="button" onclick="toggleEditorMilestone('${k}')">×</button></span>`;
+          const lbl = r ? r.en : k;
+          return `<span class="tag-chip-removable gold">${escapeHtml(lbl)} <button type="button" title="Remove" onclick="toggleEditorMilestone('${escapeJsAttr(k)}')">×</button></span>`;
         }).join("")
-      : `<span style="font-size:0.8rem; color:var(--muted);">Select applicable awards & milestones below</span>`;
+      : `<span style="font-size:0.8rem; color:var(--muted);">No milestones selected — tick below or add a custom award</span>`;
 
-    document.getElementById("editorMilestonesChecklist").innerHTML = MILESTONE_RULES.map(m => `
+    document.getElementById("editorMilestonesChecklist").innerHTML = allMs.map(m => `
       <label class="tag-check-item">
-        <input type="checkbox" ${editorMilestonesSet.has(m.key) ? "checked" : ""} onchange="toggleEditorMilestone('${m.key}')" />
+        <input type="checkbox" ${editorMilestonesSet.has(m.key) ? "checked" : ""} onchange="toggleEditorMilestone('${escapeJsAttr(m.key)}')" />
         <span>${escapeHtml(m.en)}</span>
       </label>
     `).join("");
@@ -3274,7 +3806,9 @@
     const input = document.getElementById("customSportInput");
     const val = input.value.trim();
     if (!val) return;
-    editorSportsSet.add(val.charAt(0).toUpperCase() + val.slice(1));
+    val.split(",").map(v => v.trim()).filter(Boolean).forEach(v => {
+      editorSportsSet.add(v.charAt(0).toUpperCase() + v.slice(1));
+    });
     input.value = "";
     renderEditorTagPickers();
   }
@@ -3284,9 +3818,66 @@
     renderEditorTagPickers();
   }
 
+  function addCustomCategoryTag() {
+    const input = document.getElementById("customCategoryInput");
+    const val = input.value.trim();
+    if (!val) return;
+    val.split(",").map(v => v.trim()).filter(Boolean).forEach(v => {
+      const match = CATEGORY_RULES.find(r => r.key.toLowerCase() === v.toLowerCase() || r.en.toLowerCase() === v.toLowerCase());
+      editorCategoriesSet.add(match ? match.key : v.charAt(0).toUpperCase() + v.slice(1));
+    });
+    input.value = "";
+    renderEditorTagPickers();
+  }
+
   function toggleEditorMilestone(k) {
     if (editorMilestonesSet.has(k)) editorMilestonesSet.delete(k); else editorMilestonesSet.add(k);
     renderEditorTagPickers();
+  }
+
+  function addCustomMilestoneTag() {
+    const input = document.getElementById("customMilestoneInput");
+    const val = input.value.trim();
+    if (!val) return;
+    val.split(",").map(v => v.trim()).filter(Boolean).forEach(v => {
+      const match = MILESTONE_RULES.find(r => r.key.toLowerCase() === v.toLowerCase() || r.en.toLowerCase() === v.toLowerCase());
+      editorMilestonesSet.add(match ? match.key : v.charAt(0).toUpperCase() + v.slice(1));
+    });
+    input.value = "";
+    renderEditorTagPickers();
+  }
+
+  function clearEditorTags(group) {
+    if (group === "sport") editorSportsSet.clear();
+    else if (group === "category") editorCategoriesSet.clear();
+    else editorMilestonesSet.clear();
+    renderEditorTagPickers();
+  }
+
+  function autoDetectEditorTags(group) {
+    const formSnapshot = {
+      name: document.getElementById("artNameEn").value.trim(),
+      sport: Array.from(editorSportsSet).join(", "),
+      teams: document.getElementById("artTeams").value.trim(),
+      summary: document.getElementById("artSummaryEn").value.trim(),
+      biography: document.getElementById("artBioEn").value.split(/\n+/).filter(Boolean),
+      achievements: document.getElementById("artAchEn").value.split(/\n+/).filter(Boolean),
+      kn: {
+        name: document.getElementById("artNameKn").value.trim(),
+        summary: document.getElementById("artSummaryKn").value.trim(),
+        biography: document.getElementById("artBioKn").value.split(/\n+/).filter(Boolean),
+        achievements: document.getElementById("artAchKn").value.split(/\n+/).filter(Boolean)
+      }
+    };
+    if (group === "sport") {
+      extractSportsTags(formSnapshot, { forceAuto: true }).forEach(s => editorSportsSet.add(s));
+    } else if (group === "category") {
+      extractCategoryTags(formSnapshot, Array.from(editorSportsSet), { forceAuto: true }).forEach(c => editorCategoriesSet.add(c));
+    } else {
+      extractMilestoneKeys(formSnapshot, { forceAuto: true }).forEach(m => editorMilestonesSet.add(m));
+    }
+    renderEditorTagPickers();
+    showToast("Auto-detected tags added — uncheck any you don't want");
   }
 
   function openEditor(art = null) {
@@ -3319,12 +3910,422 @@
     editorCategoriesSet = new Set(art ? art._categories : ["player"]);
     editorMilestonesSet = new Set(art ? art._milestones : []);
     renderEditorTagPickers();
+    const enSt = document.getElementById("enUploadStatus");
+    const knSt = document.getElementById("knUploadStatus");
+    if (enSt) { enSt.style.display = "none"; enSt.textContent = ""; }
+    if (knSt) { knSt.style.display = "none"; knSt.textContent = ""; }
+    const enFi = document.getElementById("enArticleFileInput");
+    const knFi = document.getElementById("knArticleFileInput");
+    if (enFi) enFi.value = "";
+    if (knFi) knFi.value = "";
+    ["customSportInput", "customCategoryInput", "customMilestoneInput"].forEach(cid => {
+      const el = document.getElementById(cid);
+      if (el) el.value = "";
+    });
     openModal("editorModal");
+  }
+
+  function openEditorForUpload() {
+    openEditor(null);
   }
 
   function editCurrentArticle() {
     const art = allArticles.find(a => a.id === activeArticleId);
     if (art) openEditor(art);
+  }
+
+// =========================================================================
+  // ARTICLE FILE UPLOAD (.txt / .md / .json) FOR BOTH ENGLISH & KANNADA
+  // =========================================================================
+  function parseStructuredArticleText(rawText) {
+    const text = String(rawText || "").replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n");
+    const lines = text.split("\n");
+
+    const keyAliases = [
+      { field: "name", keys: ["name", "title", "athlete", "athlete name", "full name", "ಹೆಸರು", "ಕ್ರೀಡಾಪಟುವಿನ ಹೆಸರು", "ಶೀರ್ಷಿಕೆ", "ಪೂರ್ಣ ಹೆಸರು"] },
+      { field: "sport", keys: ["sport", "sports", "sport(s)", "discipline", "ಕ್ರೀಡೆ", "ಕ್ರೀಡೆಗಳು", "ಕ್ರೀಡೆ(ಗಳು)"] },
+      { field: "author", keys: ["author", "written by", "by", "article by", "contributor", "ಲೇಖಕರು", "ಲೇಖಕ", "ಬರಹ"] },
+      { field: "born", keys: ["born", "birth", "date of birth", "dob", "birthplace", "village", "hometown", "origin", "village / okka", "ಜನನ", "ಹುಟ್ಟೂರು", "ಗ್ರಾಮ", "ಊರು", "ಜನ್ಮ ದಿನಾಂಕ", "ಜನನ ಮತ್ತು ಊರು", "ಗ್ರಾಮ / ಒಕ್ಕ"] },
+      { field: "height", keys: ["height", "ಎತ್ತರ"] },
+      { field: "teams", keys: ["teams", "team", "teams / discipline", "teams / role", "teams / discipline / role", "clubs", "club", "role", "ತಂಡಗಳು", "ತಂಡ", "ತಂಡಗಳು / ವಿಭಾಗ", "ತಂಡಗಳು ಮತ್ತು ವಿಭಾಗ", "ವಿಭಾಗ"] },
+      { field: "photo", keys: ["photo", "photo url", "image", "image url", "ಫೋಟೋ", "ಚಿತ್ರ"] },
+      { field: "photoCaption", keys: ["photo caption", "caption", "ಚಿತ್ರದ ಶೀರ್ಷಿಕೆ"] },
+      { field: "summary", keys: ["summary", "lead summary", "overview", "lead", "introduction", "intro", "ಸಾರಾಂಶ", "ಪರಿಚಯ", "ಮುನ್ನುಡಿ", "ಸಂಕ್ಷಿಪ್ತ ಪರಿಚಯ"] },
+      { field: "biography", keys: ["biography", "career & biography", "career and biography", "career", "bio", "early life", "early life & career", "life & career", "story", "content", "details", "ಜೀವನಚರಿತ್ರೆ", "ಜೀವನ ಚರಿತ್ರೆ", "ವೃತ್ತಿಜೀವನ", "ವೃತ್ತಿಜೀವನ ಮತ್ತು ಜೀವನಚರಿತ್ರೆ", "ವೃತ್ತಿ ಜೀವನ", "ಆರಂಭಿಕ ಜೀವನ", "ಲೇಖನ", "ವಿವರ"] },
+      { field: "achievements", keys: ["achievements", "key achievements", "key achievements & honors", "key achievements & honours", "awards", "awards & honors", "awards & honours", "honors", "honours", "milestones", "major achievements", "ಸಾಧನೆಗಳು", "ಪ್ರಮುಖ ಸಾಧನೆಗಳು", "ಸಾಧನೆಗಳು ಮತ್ತು ಪ್ರಶಸ್ತಿಗಳು", "ಪ್ರಶಸ್ತಿಗಳು", "ಗೌರವಗಳು", "ಪ್ರಮುಖ ಸಾಧನೆಗಳು ಮತ್ತು ಗೌರವಗಳು", "ಮೈಲಿಗಲ್ಲುಗಳು"] },
+      { field: "stats", keys: ["stats", "career stats", "career statistics", "statistics", "records", "quick facts", "ಅಂಕಿಅಂಶಗಳು", "ವೃತ್ತಿಜೀವನದ ಅಂಕಿಅಂಶಗಳು", "ದಾಖಲೆಗಳು"] }
+    ];
+
+    const aliasMap = new Map();
+    keyAliases.forEach(group => {
+      group.keys.forEach(k => aliasMap.set(k.toLowerCase(), group.field));
+    });
+
+    function cleanHeadingKey(str) {
+      return String(str || "")
+        .replace(/^#+\s*/, "")
+        .replace(/^[*_~\-•]+\s*/, "")
+        .replace(/[*_~]+$/g, "")
+        .replace(/[:：\-–—]+$/, "")
+        .trim()
+        .toLowerCase();
+    }
+
+    const result = {
+      name: "",
+      sport: "",
+      author: "",
+      born: "",
+      height: "",
+      teams: "",
+      photo: "",
+      photoCaption: "",
+      summary: "",
+      biography: [],
+      achievements: [],
+      stats: []
+    };
+
+    let currentSection = null;
+    let matchedAnyHeader = false;
+    const buffers = { summary: [], biography: [], achievements: [], stats: [] };
+
+    for (let i = 0; i < lines.length; i++) {
+      const rawLine = lines[i];
+      const trimmed = rawLine.trim();
+
+      if (!trimmed) {
+        if (currentSection === "biography" || currentSection === "summary") {
+          buffers[currentSection].push("");
+        }
+        continue;
+      }
+
+      // Skip decorative divider lines like --- or ===
+      if (/^[-=_*]{3,}$/.test(trimmed)) continue;
+
+      // 1. Check inline "Key: Value" or "**Key:** Value"
+      const kvMatch = trimmed.match(/^(?:#+\s*)?(?:\*\*|__)?([^:：\n]{1,55}?)(?:\*\*|__)?\s*[:：]\s*(.*)$/);
+      if (kvMatch) {
+        const candidateKey = cleanHeadingKey(kvMatch[1]);
+        const valuePart = kvMatch[2].replace(/^\*\*\s*/, "").trim();
+        const mappedField = aliasMap.get(candidateKey);
+        if (mappedField) {
+          matchedAnyHeader = true;
+          if (["summary", "biography", "achievements", "stats"].includes(mappedField)) {
+            currentSection = mappedField;
+            if (valuePart) buffers[mappedField].push(valuePart);
+          } else {
+            currentSection = null;
+            if (valuePart && !result[mappedField]) {
+              result[mappedField] = valuePart;
+            }
+          }
+          continue;
+        }
+      }
+
+      // 2. Check standalone section heading (e.g. "## Biography", "ಜೀವನಚರಿತ್ರೆ", "**Achievements**")
+      const standaloneKey = cleanHeadingKey(trimmed);
+      const standaloneField = aliasMap.get(standaloneKey);
+      if (standaloneField && ["summary", "biography", "achievements", "stats"].includes(standaloneField)) {
+        matchedAnyHeader = true;
+        currentSection = standaloneField;
+        continue;
+      }
+
+      // 3. Markdown top-level title "# Athlete Name" before any section
+      if (!result.name && /^#\s+/.test(trimmed) && !currentSection) {
+        result.name = trimmed.replace(/^#+\s*/, "").replace(/^\*\*|\*\*$/g, "").trim();
+        matchedAnyHeader = true;
+        continue;
+      }
+
+      // 4. Append line to active section
+      if (currentSection && buffers[currentSection]) {
+        buffers[currentSection].push(trimmed);
+      } else {
+        // Default untagged prose goes to biography
+        buffers.biography.push(trimmed);
+      }
+    }
+
+    // Assemble multi-line buffers cleanly
+    result.summary = buffers.summary.join("\n").replace(/\n{3,}/g, "\n\n").trim();
+
+    // Group biography lines into clean paragraphs (preserving blank-line breaks and stripping accidental subheadings)
+    const bioParas = [];
+    let curPara = [];
+    buffers.biography.forEach(line => {
+      if (!line) {
+        if (curPara.length) {
+          bioParas.push(curPara.join(" ").trim());
+          curPara = [];
+        }
+      } else if (/^#{1,6}\s+/.test(line)) {
+        if (curPara.length) {
+          bioParas.push(curPara.join(" ").trim());
+          curPara = [];
+        }
+      } else {
+        curPara.push(line);
+      }
+    });
+    if (curPara.length) bioParas.push(curPara.join(" ").trim());
+
+    // Fallback: if plain text file had no labeled headers at all, treat first short line as Name
+    if (!matchedAnyHeader && !result.name && bioParas.length > 1 && bioParas[0].length <= 80) {
+      result.name = bioParas.shift();
+    }
+    result.biography = bioParas.filter(Boolean);
+
+    // Achievements: one item per non-empty line, stripping bullet prefixes
+    result.achievements = buffers.achievements
+      .map(l => l.replace(/^[•\-*▪▫➤➢✓✔\d.)]+\s*/, "").trim())
+      .filter(Boolean);
+
+    // Stats: "Label: Value" or "Label - Value"
+    result.stats = buffers.stats
+      .map(l => l.replace(/^[•\-*]\s*/, "").trim())
+      .map(l => {
+        const cIdx = l.indexOf(":");
+        if (cIdx !== -1) {
+          return { label: l.slice(0, cIdx).trim(), value: l.slice(cIdx + 1).trim() };
+        }
+        const dMatch = l.match(/^(.+?)\s+[—–-]\s+(.+)$/);
+        if (dMatch) {
+          return { label: dMatch[1].trim(), value: dMatch[2].trim() };
+        }
+        return null;
+      })
+      .filter(x => x && x.label && x.value);
+
+    return result;
+  }
+
+  function applyParsedDataToEditor(parsed, lang) {
+    if (lang === "en") {
+      if (parsed.name) document.getElementById("artNameEn").value = parsed.name;
+      if (parsed.author) document.getElementById("artAuthor").value = parsed.author;
+      if (parsed.born) document.getElementById("artBorn").value = parsed.born;
+      if (parsed.height) document.getElementById("artHeight").value = parsed.height;
+      if (parsed.teams) document.getElementById("artTeams").value = parsed.teams;
+      if (parsed.photo) document.getElementById("artPhotoUrl").value = parsed.photo;
+      if (parsed.photoCaption) document.getElementById("artPhotoCaption").value = parsed.photoCaption;
+      if (parsed.summary) document.getElementById("artSummaryEn").value = parsed.summary;
+      if (parsed.biography && parsed.biography.length) {
+        document.getElementById("artBioEn").value = parsed.biography.join("\n\n");
+      }
+      if (parsed.achievements && parsed.achievements.length) {
+        document.getElementById("artAchEn").value = parsed.achievements.join("\n");
+      }
+      if (parsed.stats && parsed.stats.length) {
+        document.getElementById("artStatsEn").value = parsed.stats.map(s => `${s.label}: ${s.value}`).join("\n");
+      }
+
+      // Auto-tick multi-select Sport(s), Category & Milestones from uploaded content!
+      const tempArt = {
+        name: parsed.name || document.getElementById("artNameEn").value,
+        sport: parsed.sport || "",
+        sports: Array.isArray(parsed.sports) ? parsed.sports : undefined,
+        categories: Array.isArray(parsed.categories) ? parsed.categories : undefined,
+        milestones: Array.isArray(parsed.milestones) ? parsed.milestones : undefined,
+        teams: parsed.teams || "",
+        summary: parsed.summary || "",
+        biography: parsed.biography || [],
+        achievements: parsed.achievements || []
+      };
+      const detectedSports = extractSportsTags(tempArt, { forceAuto: !Array.isArray(parsed.sports) });
+      detectedSports.forEach(s => editorSportsSet.add(s));
+      const detectedCats = extractCategoryTags(tempArt, Array.from(editorSportsSet), { forceAuto: !Array.isArray(parsed.categories) });
+      detectedCats.forEach(c => editorCategoriesSet.add(c));
+      const detectedMs = extractMilestoneKeys(tempArt, { forceAuto: !Array.isArray(parsed.milestones) });
+      detectedMs.forEach(m => editorMilestonesSet.add(m));
+      renderEditorTagPickers();
+    } else {
+      if (parsed.name) document.getElementById("artNameKn").value = parsed.name;
+      if (parsed.sport) document.getElementById("artSportKn").value = parsed.sport;
+      if (parsed.born) document.getElementById("artBornKn").value = parsed.born;
+      if (parsed.teams) document.getElementById("artTeamsKn").value = parsed.teams;
+      if (parsed.summary) document.getElementById("artSummaryKn").value = parsed.summary;
+      if (parsed.biography && parsed.biography.length) {
+        document.getElementById("artBioKn").value = parsed.biography.join("\n\n");
+      }
+      if (parsed.achievements && parsed.achievements.length) {
+        document.getElementById("artAchKn").value = parsed.achievements.join("\n");
+      }
+      if (parsed.stats && parsed.stats.length) {
+        document.getElementById("artStatsKn").value = parsed.stats.map(s => `${s.label}: ${s.value}`).join("\n");
+      }
+
+      // Also auto-detect Kannada milestones/author if present
+      if (parsed.author && !document.getElementById("artAuthor").value.trim()) {
+        document.getElementById("artAuthor").value = parsed.author;
+      }
+      const knTemp = {
+        kn: {
+          name: parsed.name || "",
+          summary: parsed.summary || "",
+          biography: parsed.biography || [],
+          achievements: parsed.achievements || []
+        }
+      };
+      extractMilestoneKeys(knTemp, { forceAuto: true }).forEach(m => editorMilestonesSet.add(m));
+      renderEditorTagPickers();
+    }
+  }
+
+  function handleArticleFileUpload(event, lang) {
+    const file = event.target.files && event.target.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      const content = String(reader.result || "");
+      const statusEl = document.getElementById(lang === "en" ? "enUploadStatus" : "knUploadStatus");
+      let summaryNote = "";
+
+      try {
+        const trimmed = content.trim();
+        if (file.name.toLowerCase().endsWith(".json") || (trimmed.startsWith("{") && trimmed.endsWith("}"))) {
+          const obj = JSON.parse(trimmed);
+          if (lang === "en") {
+            applyParsedDataToEditor({
+              name: obj.name || obj.titleEn || "",
+              sport: obj.sport || "",
+              sports: obj.sports,
+              categories: obj.categories,
+              milestones: obj.milestones,
+              author: obj.author || "",
+              born: obj.born || obj.origin || "",
+              height: obj.height || "",
+              teams: obj.teams || "",
+              photo: obj.photo || obj.imageUrl || "",
+              photoCaption: obj.photoCaption || "",
+              summary: obj.summary || "",
+              biography: toParaArray(obj.biography || obj.bodyEn),
+              achievements: toAchievementArray(obj.achievements),
+              stats: toStatsArray(obj.stats)
+            }, "en");
+            if (obj.kn && typeof obj.kn === "object") {
+              applyParsedDataToEditor({
+                name: obj.kn.name || "",
+                sport: obj.kn.sport || "",
+                born: obj.kn.born || "",
+                teams: obj.kn.teams || "",
+                summary: obj.kn.summary || "",
+                biography: toParaArray(obj.kn.biography),
+                achievements: toAchievementArray(obj.kn.achievements),
+                stats: toStatsArray(obj.kn.stats)
+              }, "kn");
+              summaryNote = `Loaded English + Kannada JSON from "${file.name}"`;
+            } else {
+              summaryNote = `Loaded English JSON from "${file.name}"`;
+            }
+          } else {
+            const src = (obj.kn && typeof obj.kn === "object") ? obj.kn : obj;
+            applyParsedDataToEditor({
+              name: src.name || src.titleKn || "",
+              sport: src.sport || "",
+              born: src.born || src.originKn || "",
+              teams: src.teams || "",
+              summary: src.summary || "",
+              biography: toParaArray(src.biography || src.bodyKn),
+              achievements: toAchievementArray(src.achievements || src.achievementsKn),
+              stats: toStatsArray(src.stats)
+            }, "kn");
+            summaryNote = `ಕನ್ನಡ JSON ಲೋಡ್ ಆಗಿದೆ: "${file.name}"`;
+          }
+        } else {
+          const parsed = parseStructuredArticleText(content);
+          applyParsedDataToEditor(parsed, lang);
+          const countParts = [];
+          if (parsed.name) countParts.push(lang === "kn" ? "ಹೆಸರು" : "Name");
+          if (parsed.summary) countParts.push(lang === "kn" ? "ಸಾರಾಂಶ" : "Summary");
+          if (parsed.biography.length) countParts.push(lang === "kn" ? `${parsed.biography.length} ಪ್ಯಾರಾಗಳು` : `${parsed.biography.length} bio paragraph(s)`);
+          if (parsed.achievements.length) countParts.push(lang === "kn" ? `${parsed.achievements.length} ಸಾಧನೆಗಳು` : `${parsed.achievements.length} achievement(s)`);
+          if (parsed.stats.length) countParts.push(lang === "kn" ? `${parsed.stats.length} ಅಂಕಿಅಂಶಗಳು` : `${parsed.stats.length} stat(s)`);
+          summaryNote = lang === "kn"
+            ? `✓ "${file.name}" ಅಪ್‌ಲೋಡ್ ಯಶಸ್ವಿ (${countParts.join(", ") || "ಪಠ್ಯ ತುಂಬಲಾಗಿದೆ"})`
+            : `✓ Loaded "${file.name}" (${countParts.join(", ") || "text filled"}) — review tags below & save.`;
+        }
+
+        if (statusEl) {
+          statusEl.textContent = summaryNote;
+          statusEl.style.display = "block";
+        }
+        showToast(lang === "kn" ? "ಕನ್ನಡ ಫೈಲ್ ಲೋಡ್ ಆಗಿದೆ!" : "Article file loaded into form!");
+      } catch (err) {
+        alert("Could not parse file: " + err.message);
+      }
+      event.target.value = "";
+    };
+    reader.readAsText(file, "UTF-8");
+  }
+
+  function downloadArticleTemplate(lang) {
+    const isKn = lang === "kn";
+    const templateText = isKn
+      ? [
+          "ಹೆಸರು: ಉದಾಹರಣೆ ಕ್ರೀಡಾಪಟು",
+          "ಕ್ರೀಡೆ: ಹಾಕಿ",
+          "ಲೇಖಕರು: ಚೆಪ್ಪುಡೀರ ಕಾರ್ಯಪ್ಪ",
+          "ಜನನ: 16 ಅಕ್ಟೋಬರ್ 1993, ಕೊಡಗು",
+          "ತಂಡಗಳು: ಭಾರತ ರಾಷ್ಟ್ರೀಯ ತಂಡ, ಕರ್ನಾಟಕ",
+          "",
+          "ಸಾರಾಂಶ:",
+          "ಕೊಡಗಿನ ಹೆಮ್ಮೆಯ ಕ್ರೀಡಾಪಟುವಿನ 1-2 ವಾಕ್ಯಗಳ ಸಂಕ್ಷಿಪ್ತ ಪರಿಚಯವನ್ನು ಇಲ್ಲಿ ಬರೆಯಿರಿ.",
+          "",
+          "ಜೀವನಚರಿತ್ರೆ:",
+          "ಮೊದಲ ಪ್ಯಾರಾ: ಆರಂಭಿಕ ಜೀವನ, ಶಿಕ್ಷಣ ಮತ್ತು ಕ್ರೀಡಾ ಪಯಣದ ಆರಂಭ.",
+          "",
+          "ಎರಡನೇ ಪ್ಯಾರಾ: ರಾಜ್ಯ, ರಾಷ್ಟ್ರೀಯ ಮತ್ತು ಅಂತರರಾಷ್ಟ್ರೀಯ ಮಟ್ಟದ ಪ್ರಮುಖ ಪಂದ್ಯಗಳು.",
+          "",
+          "ಸಾಧನೆಗಳು:",
+          "- ಒಲಿಂಪಿಯನ್ / ವಿಶ್ವಕಪ್ ಪ್ರತಿನಿಧಿ",
+          "- ಅರ್ಜುನ ಪ್ರಶಸ್ತಿ / ಏಕಲವ್ಯ ಪ್ರಶಸ್ತಿ",
+          "- ರಾಷ್ಟ್ರೀಯ ಚಾಂಪಿಯನ್‌ಶಿಪ್ ಪದಕ ವಿಜೇತರು",
+          "",
+          "ಅಂಕಿಅಂಶಗಳು:",
+          "ಅಂತರರಾಷ್ಟ್ರೀಯ ಪಂದ್ಯಗಳು: 50+",
+          "ಪ್ರಶಸ್ತಿಗಳು: ಏಕಲವ್ಯ ಪ್ರಶಸ್ತಿ"
+        ].join("\n")
+      : [
+          "Name: Example Sportsperson",
+          "Sport: Hockey, Athletics",
+          "Author: Cheppudira Karyappa",
+          "Born: 16 October 1993, Ponnampet, Kodagu",
+          "Height: 1.78 m",
+          "Teams: India National Team, Karnataka State",
+          "",
+          "Summary:",
+          "Write a crisp 1-2 sentence overview of the athlete's sporting career and Kodagu heritage here.",
+          "",
+          "Biography:",
+          "Paragraph 1: Early life, village/okka background, schooling, and introduction to the sport.",
+          "",
+          "Paragraph 2: Major tournaments, national/international appearances, coaching or post-playing contributions.",
+          "",
+          "Achievements:",
+          "- Olympian / World Cup Representative",
+          "- Arjuna Awardee / Ekalavya Awardee",
+          "- National Championship Gold Medalist",
+          "",
+          "Stats:",
+          "International Caps: 50+",
+          "Major Honours: Ekalavya Award"
+        ].join("\n");
+
+    const blob = new Blob([templateText], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = isKn ? "kodagu_sportspedia_kannada_template.txt" : "kodagu_sportspedia_english_template.txt";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    showToast(isKn ? "ಕನ್ನಡ ಟೆಂಪ್ಲೇಟ್ ಡೌನ್‌ಲೋಡ್ ಆಗಿದೆ" : "English template downloaded");
   }
 
   function parseStatsLines(raw) {
@@ -3408,7 +4409,7 @@
 
       const photoCaption = document.getElementById("artPhotoCaption").value.trim();
       const sportsArr = Array.from(editorSportsSet);
-      const categoriesArr = editorCategoriesSet.size ? Array.from(editorCategoriesSet) : ["player"];
+      const categoriesArr = Array.from(editorCategoriesSet);
       const milestonesArr = Array.from(editorMilestonesSet);
 
       const bioArr = document.getElementById("artBioEn").value.split(/\n+/).map(s => s.trim()).filter(Boolean);
@@ -3449,6 +4450,9 @@
         sports: sportsArr,
         categories: categoriesArr,
         milestones: milestonesArr,
+        sportsManual: true,
+        categoriesManual: true,
+        milestonesManual: true,
         author: document.getElementById("artAuthor").value.trim() || "Kodagu SportsPedia Editorial",
         born: document.getElementById("artBorn").value.trim(),
         height: document.getElementById("artHeight").value.trim(),
