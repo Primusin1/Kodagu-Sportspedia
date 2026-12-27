@@ -38,7 +38,7 @@ jobs:
             const items = [];
             let pageToken = '';
             do {
-              const url = `https://firestore.googleapis.com/v1/projects/${projectId}/databases/(default)/documents/articles?pageSize=300`
+              const url = `[invalid URL]`
                 + (pageToken ? `&pageToken=${encodeURIComponent(pageToken)}` : '');
               const res = await fetch(url);
               if (!res.ok) throw new Error(`Firestore HTTP ${res.status}`);
@@ -46,7 +46,7 @@ jobs:
               for (const doc of (data.documents || [])) {
                 const id = doc.name.split('/').pop();
                 const f = doc.fields || {};
-                const kn = (f.kn && f.kn.mapValue && f.kn.mapValue.fields) ? f.kn.mapValue.fields : {};
+                const kn = ([invalid URL] && f.kn.mapValue && f.kn.mapValue.fields) ? f.kn.mapValue.fields : {};
                 const name = strVal(f, 'name');
                 if (!name) continue;
                 items.push({
@@ -59,7 +59,7 @@ jobs:
               }
               pageToken = data.nextPageToken || '';
             } while (pageToken);
-            return items.sort((a, b) => a.name.localeCompare(b.name));
+            return items.sort((a, b) => a.name.localeCompare([invalid URL]));
           }
 
           (async () => {
@@ -75,23 +75,23 @@ jobs:
                 '@type': 'ItemList',
                 name: 'Kodagu SportsPedia — Sportspersons Directory',
                 numberOfItems: articles.length,
-                itemListElement: articles.map((a, idx) => ({
+                itemListElement: [invalid URL]((a, idx) => ({
                   '@type': 'ListItem',
                   position: idx + 1,
                   item: {
                     '@type': 'Person',
-                    name: a.name,
-                    url: `${siteUrl}/#${a.id}`,
-                    description: a.summary || `${a.name} — ${a.sport} sportsperson from Kodagu`
+                    name: [invalid URL],
+                    url: `${siteUrl}/#${[invalid URL]}`,
+                    description: a.summary || `${[invalid URL]} — ${[invalid URL]} sportsperson from Kodagu`
                   }
                 }))
               };
 
               const jsonLdTag = `<script id="staticSeoJsonLd" type="application/ld+json">${JSON.stringify(jsonLd).replace(/<\//g, '<\\/')}</script>`;
 
-              const listHtml = articles.map((a) => {
-                const title = a.knName ? `${a.name} (${a.knName})` : a.name;
-                return `<li><a href="${siteUrl}/#${escapeHtml(a.id)}"><strong>${escapeHtml(title)}</strong></a>${a.sport ? ` — ${escapeHtml(a.sport)}` : ''}${a.summary ? `<p>${escapeHtml(a.summary)}</p>` : ''}</li>`;
+              const listHtml = [invalid URL]((a) => {
+                const title = a.knName ? `${[invalid URL]} (${a.knName})` : [invalid URL];
+                return `<li><a href="${siteUrl}/#${escapeHtml([invalid URL])}"><strong>${escapeHtml(title)}</strong></a>${[invalid URL] ? ` — ${escapeHtml([invalid URL])}` : ''}${a.summary ? `<p>${escapeHtml(a.summary)}</p>` : ''}</li>`;
               }).join('\n');
 
               const staticBlock = [
@@ -102,11 +102,14 @@ jobs:
                 `<script>document.getElementById('staticSeoArchive')?.remove();</script>`
               ].join('\n');
 
-              if (html.includes('</head>')) {
-                html = html.replace('</head>', `  ${jsonLdTag}\n</head>`);
+              const headIdx = html.indexOf('</head>');
+              if (headIdx !== -1) {
+                html = html.slice(0, headIdx) + '  ' + jsonLdTag + '\n' + html.slice(headIdx);
               }
-              if (html.includes('</body>')) {
-                html = html.replace('</body>', `${staticBlock}\n</body>`);
+
+              const bodyIdx = html.lastIndexOf('</body>');
+              if (bodyIdx !== -1) {
+                html = html.slice(0, bodyIdx) + staticBlock + '\n' + html.slice(bodyIdx);
               }
 
               fs.writeFileSync(targetFile, html, 'utf8');
