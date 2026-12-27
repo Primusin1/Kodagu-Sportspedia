@@ -3,15 +3,123 @@ on:
   push:
     branches:
       - main
+  workflow_dispatch:
+  schedule:
+    - cron: '0 2 * * 0'
+
 jobs:
   deploy:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
+      - name: Inject Static SEO from Firestore
+        run: |
+          node - << 'EOF'
+          const fs = require('fs');
+
+          const projectId = 'kodagu-sportspedia';
+          const siteUrl = 'https://kodagu-sportspedia.web.app';
+          const targetFile = fs.existsSync('public/index.html') ? 'public/index.html' : 'index.html';
+
+          function escapeHtml(str) {
+            return String(str || '')
+              .replace(/&/g, '&amp;')
+              .replace(/</g, '&lt;')
+              .replace(/>/g, '&gt;')
+              .replace(/"/g, '&quot;');
+          }
+
+          function strVal(fields, key) {
+            return (fields && fields[key] && fields[key].stringValue) ? fields[key].stringValue.trim() : '';
+          }
+
+          async function fetchAllArticles() {
+            const items = [];
+            let pageToken = '';
+            do {
+              const url = `https://firestore.googleapis.com/v1/projects/${projectId}/databases/(default)/documents/articles?pageSize=300`
+                + (pageToken ? `&pageToken=${encodeURIComponent(pageToken)}` : '');
+              const res = await fetch(url);
+              if (!res.ok) throw new Error(`Firestore HTTP ${res.status}`);
+              const data = await res.json();
+              for (const doc of (data.documents || [])) {
+                const id = doc.name.split('/').pop();
+                const f = doc.fields || {};
+                const kn = (f.kn && f.kn.mapValue && f.kn.mapValue.fields) ? f.kn.mapValue.fields : {};
+                const name = strVal(f, 'name');
+                if (!name) continue;
+                items.push({
+                  id,
+                  name,
+                  sport: strVal(f, 'sport'),
+                  summary: strVal(f, 'summary'),
+                  knName: strVal(kn, 'name')
+                });
+              }
+              pageToken = data.nextPageToken || '';
+            } while (pageToken);
+            return items.sort((a, b) => a.name.localeCompare(b.name));
+          }
+
+          (async () => {
+            try {
+              const articles = await fetchAllArticles();
+              console.log(`Fetched ${articles.length} articles from Firestore.`);
+              if (!articles.length || !fs.existsSync(targetFile)) return;
+
+              let html = fs.readFileSync(targetFile, 'utf8');
+
+              const jsonLd = {
+                '@context': 'https://schema.org',
+                '@type': 'ItemList',
+                name: 'Kodagu SportsPedia — Sportspersons Directory',
+                numberOfItems: articles.length,
+                itemListElement: articles.map((a, idx) => ({
+                  '@type': 'ListItem',
+                  position: idx + 1,
+                  item: {
+                    '@type': 'Person',
+                    name: a.name,
+                    url: `${siteUrl}/#${a.id}`,
+                    description: a.summary || `${a.name} — ${a.sport} sportsperson from Kodagu`
+                  }
+                }))
+              };
+
+              const jsonLdTag = `<script id="staticSeoJsonLd" type="application/ld+json">${JSON.stringify(jsonLd).replace(/<\//g, '<\\/')}</script>`;
+
+              const listHtml = articles.map((a) => {
+                const title = a.knName ? `${a.name} (${a.knName})` : a.name;
+                return `<li><a href="${siteUrl}/#${escapeHtml(a.id)}"><strong>${escapeHtml(title)}</strong></a>${a.sport ? ` — ${escapeHtml(a.sport)}` : ''}${a.summary ? `<p>${escapeHtml(a.summary)}</p>` : ''}</li>`;
+              }).join('\n');
+
+              const staticBlock = [
+                `<section id="staticSeoArchive" aria-label="Kodagu SportsPedia Athletes Directory">`,
+                `<h2>Kodagu SportsPedia Directory (${articles.length} Sportspersons)</h2>`,
+                `<ul>${listHtml}</ul>`,
+                `</section>`,
+                `<script>document.getElementById('staticSeoArchive')?.remove();</script>`
+              ].join('\n');
+
+              if (html.includes('</head>')) {
+                html = html.replace('</head>', `  ${jsonLdTag}\n</head>`);
+              }
+              if (html.includes('</body>')) {
+                html = html.replace('</body>', `${staticBlock}\n</body>`);
+              }
+
+              fs.writeFileSync(targetFile, html, 'utf8');
+              console.log(`Injected Static SEO for ${articles.length} articles into ${targetFile}.`);
+            } catch (err) {
+              console.warn('Static SEO step skipped:', err.message);
+            }
+          })();
+          EOF
+
       - uses: FirebaseExtended/action-hosting-deploy@v0
         with:
           repoToken: '${{ secrets.GITHUB_TOKEN }}'
           firebaseServiceAccount: '${{ secrets.FIREBASE_SERVICE_ACCOUNT }}'
           channelId: live
           projectId: kodagu-sportspedia
-          
