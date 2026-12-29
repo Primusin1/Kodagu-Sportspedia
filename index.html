@@ -1855,6 +1855,9 @@
     <div class="form-group">
       <label data-i18n="passwordLabel">Password</label>
       <input type="password" id="readerPassword" placeholder="Minimum 6 characters" />
+      <div style="text-align:right; margin-top:5px;">
+        <button type="button" onclick="readerForgotPassword()" style="border:none; background:transparent; color:var(--primary); font-size:0.8rem; font-weight:600; padding:0; cursor:pointer;" data-i18n="forgotPassword">Forgot Password?</button>
+      </div>
     </div>
     <div class="modal-actions" style="justify-content:space-between;">
       <button onclick="closeModal('readerModal')" data-i18n="cancel">Cancel</button>
@@ -2336,6 +2339,7 @@
       cancel: "Cancel",
       createAccount: "Create Account",
       signIn: "Sign In",
+      forgotPassword: "Forgot Password?",
       submitModalTitle: "Submit an Athlete / Sports Personality",
       submitModalDesc: "Submissions are reviewed by our editorial team before publishing.",
       subNameLabel: "Athlete Full Name *",
@@ -2421,6 +2425,7 @@
       cancel: "ರದ್ದುಮಾಡಿ",
       createAccount: "ಖಾತೆ ತೆರೆಯಿರಿ",
       signIn: "ಸೈನ್ ಇನ್",
+      forgotPassword: "ಪಾಸ್‌ವರ್ಡ್ ಮರೆತಿರಾ?",
       submitModalTitle: "ಕ್ರೀಡಾಪಟುವಿನ ಮಾಹಿತಿ ಕಳುಹಿಸಿ",
       submitModalDesc: "ಪ್ರಕಟಿಸುವ ಮೊದಲು ನಮ್ಮ ಸಂಪಾದಕೀಯ ತಂಡವು ಮಾಹಿತಿಯನ್ನು ಪರಿಶೀಲಿಸುತ್ತದೆ.",
       subNameLabel: "ಕ್ರೀಡಾಪಟುವಿನ ಪೂರ್ಣ ಹೆಸರು *",
@@ -2822,11 +2827,67 @@
     } catch (e) { console.warn("Bookmark sync skipped:", e.message); }
   }
 
-  async function readerGoogleSignIn() {
-    try {
-      await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider());
+  // Complete Google Sign-In if returning from a mobile redirect
+  auth.getRedirectResult().then(result => {
+    if (result && result.user) {
       closeModal("readerModal");
-    } catch (err) { alert("Google Sign-In error: " + err.message); }
+      showToast(currentLang === "kn" ? "ಸೈನ್ ಇನ್ ಯಶಸ್ವಿ!" : "Signed in successfully!");
+    }
+  }).catch(err => {
+    if (err && err.code !== "auth/null-user") {
+      console.warn("Redirect sign-in note:", err.message);
+    }
+  });
+
+  async function readerGoogleSignIn() {
+    const provider = new firebase.auth.GoogleAuthProvider();
+    try {
+      await auth.signInWithPopup(provider);
+      closeModal("readerModal");
+    } catch (err) {
+      // Fallback to redirect when popups are blocked (common on mobile browsers)
+      if (
+        err.code === "auth/popup-blocked" ||
+        err.code === "auth/operation-not-supported-in-this-environment" ||
+        err.code === "auth/cancelled-popup-request"
+      ) {
+        try {
+          await auth.signInWithRedirect(provider);
+          return;
+        } catch (rErr) {
+          alert("Google Sign-In error: " + rErr.message);
+          return;
+        }
+      }
+      if (err.code === "auth/unauthorized-domain") {
+        alert("Google Sign-In error: This domain is not authorized in Firebase Console -> Authentication -> Settings -> Authorized domains.");
+        return;
+      }
+      alert("Google Sign-In error: " + err.message);
+    }
+  }
+
+  async function readerForgotPassword() {
+    const email = document.getElementById("readerEmail").value.trim();
+    if (!email) {
+      alert(
+        currentLang === "kn"
+          ? "ಪಾಸ್‌ವರ್ಡ್ ಮರುಹೊಂದಿಸಲು ದಯವಿಟ್ಟು ಮೊದಲು ನಿಮ್ಮ ಇಮೇಲ್ ಐಡಿಯನ್ನು ನಮೂದಿಸಿ."
+          : "Please enter your email ID in the Email field first, then click Forgot Password."
+      );
+      document.getElementById("readerEmail").focus();
+      return;
+    }
+    try {
+      await auth.sendPasswordResetEmail(email);
+      alert(
+        currentLang === "kn"
+          ? "ಪಾಸ್‌ವರ್ಡ್ ಮರುಹೊಂದಿಸುವ ಲಿಂಕ್ ಅನ್ನು ನಿಮ್ಮ ಇಮೇಲ್‌ಗೆ ಕಳುಹಿಸಲಾಗಿದೆ. ದಯವಿಟ್ಟು ನಿಮ್ಮ ಇನ್‌ಬಾಕ್ಸ್ (ಮತ್ತು ಸ್ಪ್ಯಾಮ್ ಫೋಲ್ಡರ್) ಪರಿಶೀಲಿಸಿ."
+          : "Password reset link sent to " + email + ". Please check your inbox (and spam folder)."
+      );
+    } catch (err) {
+      alert("Could not send reset email: " + err.message);
+    }
   }
 
   async function readerEmailLogin() {
