@@ -1436,6 +1436,21 @@
       .article-main-card, .infobox-card { border: none; box-shadow: none; padding: 0; margin-bottom: 16px; }
       body { background: #ffffff; color: #000000; font-size: 11pt; }
     }
+
+    /* Submission Tracking Status Pills */
+    .status-pill {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .status-open { background: var(--primary-soft); color: var(--primary-dark); border: 1px solid var(--primary-soft-border); }
+    .status-pending { background: var(--gold-bg); color: var(--gold-text); border: 1px solid var(--gold-border); }
+    .status-more_details { background: #fff1f2; color: #be123c; border: 1px solid #fecdd3; }
+    .status-successful { background: var(--primary); color: #ffffff; border: 1px solid var(--primary); }
   </style>
 </head>
 <body>
@@ -1454,11 +1469,11 @@
       <button id="homeNavBtn" class="soft-green" onclick="resetToHome()">🏠 <span data-i18n="navHome">Home</span></button>
       <button onclick="openRandomArticle()">🔀 <span data-i18n="navRandom">Random</span></button>
       <button id="bookmarkFilterBtn" onclick="toggleBookmarkView()">🔖 <span data-i18n="saved">Saved</span> <strong id="bookmarkCount">0</strong></button>
+      <button id="mySubmissionsNavBtn" onclick="openMySubmissionsModal()" style="display:none;">📋 <span data-i18n="mySubmissions">My Submissions</span></button>
       <button id="langToggleBtn" class="lang-btn" onclick="toggleLanguage()">ಕನ್ನಡ</button>
       <span id="readerStatusWrap">
-        <button id="readerSignInBtn" onclick="openModal('readerModal')" data-i18n="readerSignIn">Reader Sign In</button>
+        <button id="readerSignInBtn" onclick="openModal('readerModal')" data-i18n="readerSignIn">Sign In</button>
       </span>
-      <button id="adminBtn" onclick="handleAdminClick()" data-i18n="admin">Admin</button>
     </nav>
   </div>
 </header>
@@ -1516,7 +1531,7 @@
           <div class="welcome-desc" id="welcomeText"></div>
           <div class="welcome-stats" id="archiveStatsLine">Loading archive...</div>
           <div class="welcome-cta-row">
-            <button class="primary" onclick="openModal('submitModal')">＋ <span data-i18n="submitAthlete">Submit an Athlete</span></button>
+            <button class="primary" onclick="openSubmitModal()">＋ <span data-i18n="submitAthlete">Submit an Athlete</span></button>
             <button id="adminWelcomeControl" style="display:none;" onclick="openBannerEditor()">✏️ Edit Banner &amp; Welcome (EN &amp; ಕನ್ನಡ)</button>
           </div>
         </div>
@@ -1825,7 +1840,7 @@
 <!-- Optional Reader Sign-In Modal -->
 <div class="modal-backdrop" id="readerModal">
   <div class="modal" style="max-width:430px;">
-    <h3 data-i18n="readerModalTitle">Reader Sign In (Optional)</h3>
+    <h3 data-i18n="readerModalTitle">Sign In</h3>
     <p style="font-size:0.86rem; color:var(--muted); margin-top:0;" data-i18n="readerModalDesc">
       Sign in to sync your saved bookmarks across devices. Visitors can browse freely without signing in.
     </p>
@@ -2094,6 +2109,10 @@
       <label data-i18n="subContactLabel">Your Name &amp; Contact (Phone/Email)</label>
       <input type="text" id="subContact" />
     </div>
+    <div class="form-group">
+      <label data-i18n="subEmailLabel">Your Email ID *</label>
+      <input type="email" id="subEmail" placeholder="you@example.com" required />
+    </div>
     <div class="modal-actions">
       <button onclick="closeModal('submitModal')" data-i18n="cancel">Cancel</button>
       <button class="primary" onclick="submitAthleteForm()" data-i18n="submitBtn">Submit for Review</button>
@@ -2108,6 +2127,17 @@
     <div id="submissionsList">Loading...</div>
     <div class="modal-actions">
       <button onclick="closeModal('submissionsModal')">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- Visitor: Track My Submissions Modal -->
+<div class="modal-backdrop" id="mySubmissionsModal">
+  <div class="modal">
+    <h3 data-i18n="mySubModalTitle">My Submitted Articles</h3>
+    <div id="mySubmissionsList">Loading...</div>
+    <div class="modal-actions">
+      <button onclick="closeModal('mySubmissionsModal')" data-i18n="cancel">Close</button>
     </div>
   </div>
 </div>
@@ -2218,6 +2248,7 @@
   let showOnlyBookmarks = false;
   let showAllRecent = false;
   let currentUser = null;
+  let pendingOpenSubmitAfterLogin = false;
   let isAdmin = false;
   let activeArticleId = null;
   let isSpeaking = false;
@@ -2237,7 +2268,7 @@
       navHome: "Home",
       navRandom: "Random",
       saved: "Saved",
-      readerSignIn: "Reader Sign In",
+      readerSignIn: "Sign In",
       signOut: "Sign Out",
       admin: "Admin",
       checkArticleLabel: "Check Article:",
@@ -2297,7 +2328,7 @@
       fallbackToKn: "English version is not added for this article yet. Showing Kannada version.",
       footerCopy: "© {year} Kodagu SportsPedia (ಕೊಡಗು ಸ್ಪೋರ್ಟ್ಸ್‌ಪೀಡಿಯಾ). All rights reserved.",
       footerTagline: "Preserving the sporting legacy of Kodagu, Karnataka.",
-      readerModalTitle: "Reader Sign In (Optional)",
+      readerModalTitle: "Sign In",
       readerModalDesc: "Sign in to sync your saved bookmarks across devices. Visitors can browse freely without signing in.",
       continueGoogle: "Continue with Google",
       emailLabel: "Email",
@@ -2311,7 +2342,10 @@
       subSportLabel: "Sport(s) & Village / Okka *",
       subDetailsLabel: "Key Achievements, Awards & Biography *",
       subContactLabel: "Your Name & Contact (Phone/Email)",
-      submitBtn: "Submit for Review"
+      submitBtn: "Submit for Review",
+      mySubmissions: "My Submissions",
+      mySubModalTitle: "My Submitted Articles",
+      subEmailLabel: "Your Email ID *"
     },
     kn: {
       siteTitle: "ಕೊಡಗು ಸ್ಪೋರ್ಟ್ಸ್‌ಪೀಡಿಯಾ",
@@ -2319,7 +2353,7 @@
       navHome: "ಮುಖಪುಟ",
       navRandom: "ಯಾದೃಚ್ಛಿಕ",
       saved: "ಉಳಿಸಿದವು",
-      readerSignIn: "ಓದುಗರ ಲಾಗಿನ್",
+      readerSignIn: "ಸೈನ್ ಇನ್",
       signOut: "ಲಾಗ್ ಔಟ್",
       admin: "ನಿರ್ವಾಹಕ",
       checkArticleLabel: "ಲೇಖನ ಆಯ್ಕೆ:",
@@ -2379,7 +2413,7 @@
       fallbackToKn: "ಈ ಲೇಖನಕ್ಕೆ ಇಂಗ್ಲಿಷ್ ಆವೃತ್ತಿ ಲಭ್ಯವಿಲ್ಲ. ಕನ್ನಡ ಆವೃತ್ತಿಯನ್ನು ತೋರಿಸಲಾಗುತ್ತಿದೆ.",
       footerCopy: "© {year} ಕೊಡಗು ಸ್ಪೋರ್ಟ್ಸ್‌ಪೀಡಿಯಾ (Kodagu SportsPedia). ಎಲ್ಲಾ ಹಕ್ಕುಗಳನ್ನು ಕಾಯ್ದಿರಿಸಲಾಗಿದೆ.",
       footerTagline: "ಕೊಡಗಿನ ಕ್ರೀಡಾ ಪರಂಪರೆಯನ್ನು ಸಂರಕ್ಷಿಸುವ ಪ್ರಯತ್ನ.",
-      readerModalTitle: "ಓದುಗರ ಲಾಗಿನ್ (ಐಚ್ಛಿಕ)",
+      readerModalTitle: "ಸೈನ್ ಇನ್",
       readerModalDesc: "ನಿಮ್ಮ ಉಳಿಸಿದ ಲೇಖನಗಳನ್ನು ಎಲ್ಲಾ ಸಾಧನಗಳಲ್ಲಿ ಸಿಂಕ್ ಮಾಡಲು ಸೈನ್ ಇನ್ ಮಾಡಿ.",
       continueGoogle: "Google ಮೂಲಕ ಮುಂದುವರಿಯಿರಿ",
       emailLabel: "ಇಮೇಲ್",
@@ -2393,7 +2427,10 @@
       subSportLabel: "ಕ್ರೀಡೆ(ಗಳು) ಮತ್ತು ಗ್ರಾಮ / ಒಕ್ಕ *",
       subDetailsLabel: "ಪ್ರಮುಖ ಸಾಧನೆಗಳು, ಪ್ರಶಸ್ತಿಗಳು ಮತ್ತು ಜೀವನ ಚರಿತ್ರೆ *",
       subContactLabel: "ನಿಮ್ಮ ಹೆಸರು ಮತ್ತು ಸಂಪರ್ಕ (ಫೋನ್/ಇಮೇಲ್)",
-      submitBtn: "ಪರಿಶೀಲನೆಗೆ ಕಳುಹಿಸಿ"
+      submitBtn: "ಪರಿಶೀಲನೆಗೆ ಕಳುಹಿಸಿ",
+      mySubmissions: "ನನ್ನ ಸಲ್ಲಿಕೆಗಳು",
+      mySubModalTitle: "ನಾನು ಸಲ್ಲಿಸಿದ ಲೇಖನಗಳು",
+      subEmailLabel: "ನಿಮ್ಮ ಇಮೇಲ್ ಐಡಿ *"
     }
   };
 
@@ -2719,6 +2756,15 @@
 
   auth.onAuthStateChanged(async user => {
     currentUser = user;
+    const mySubBtn = document.getElementById("mySubmissionsNavBtn");
+    if (mySubBtn) mySubBtn.style.display = user ? "inline-flex" : "none";
+    if (user && pendingOpenSubmitAfterLogin) {
+      pendingOpenSubmitAfterLogin = false;
+      closeModal("readerModal");
+      const emailEl = document.getElementById("subEmail");
+      if (emailEl && user.email) emailEl.value = user.email;
+      openModal("submitModal");
+    }
     const email = (user && user.email) ? user.email.toLowerCase() : "";
     isAdmin = !!user && ADMIN_EMAILS.map(e => e.toLowerCase()).includes(email);
 
@@ -2726,7 +2772,6 @@
     document.getElementById("adminWelcomeControl").style.display = isAdmin ? "inline-flex" : "none";
     const heroAdminBar = document.getElementById("heroAdminBar");
     if (heroAdminBar) heroAdminBar.classList.toggle("visible", isAdmin);
-    document.getElementById("adminBtn").textContent = isAdmin ? "Admin ✓" : i18n[currentLang].admin;
 
     const readerWrap = document.getElementById("readerStatusWrap");
     if (user && !isAdmin) {
@@ -2739,7 +2784,12 @@
       `;
       await syncReaderBookmarks(user.uid);
     } else if (isAdmin) {
-      readerWrap.innerHTML = "";
+      readerWrap.innerHTML = `
+        <span class="reader-pill">
+          👑 Admin ✓
+          <button onclick="logoutUser()" style="padding:2px 6px; font-size:0.74rem;">${i18n[currentLang].signOut}</button>
+        </span>
+      `;
       await syncReaderBookmarks(user.uid);
       loadSubmissionsCount();
     } else {
@@ -2823,9 +2873,6 @@
     document.getElementById("searchInput").placeholder = t.searchPlaceholder;
     document.getElementById("footerCopyright").textContent = t.footerCopy.replace("{year}", year);
     document.getElementById("footerTagline").textContent = t.footerTagline;
-
-    const adminBtn = document.getElementById("adminBtn");
-    if (adminBtn) adminBtn.textContent = isAdmin ? "Admin ✓" : t.admin;
 
     document.querySelectorAll("[data-i18n]").forEach(el => {
       const key = el.getAttribute("data-i18n");
@@ -4498,22 +4545,77 @@
     showToast("Article deleted");
   }
 
+  const SUBMISSION_STATUS_LABELS = {
+    open: { en: "Open", kn: "ತೆರೆದಿದೆ (Open)" },
+    pending: { en: "Pending", kn: "ಬಾಕಿ ಇದೆ (Pending)" },
+    more_details: { en: "Require More Details", kn: "ಹೆಚ್ಚಿನ ವಿವರ ಅಗತ್ಯ" },
+    successful: { en: "Successful", kn: "ಯಶಸ್ವಿಯಾಗಿದೆ (Successful)" }
+  };
+
+  function getStatusBadgeHtml(statusKey = "open") {
+    const safeKey = SUBMISSION_STATUS_LABELS[statusKey] ? statusKey : "open";
+    const label = SUBMISSION_STATUS_LABELS[safeKey][currentLang] || SUBMISSION_STATUS_LABELS[safeKey].en;
+    return `<span class="status-pill status-${safeKey}">${escapeHtml(label)}</span>`;
+  }
+
+  function openSubmitModal() {
+    if (!currentUser) {
+      pendingOpenSubmitAfterLogin = true;
+      showToast(
+        currentLang === "kn"
+          ? "ಲೇಖನವನ್ನು ಸಲ್ಲಿಸಲು ದಯವಿಟ್ಟು ಮೊದಲು ಸೈನ್ ಇನ್ ಮಾಡಿ."
+          : "Please sign in first to submit an athlete article."
+      );
+      openModal("readerModal");
+      return;
+    }
+    const emailEl = document.getElementById("subEmail");
+    if (emailEl && currentUser.email) emailEl.value = currentUser.email;
+    openModal("submitModal");
+  }
+
   async function submitAthleteForm() {
+    if (!currentUser) {
+      openSubmitModal();
+      return;
+    }
     const name = document.getElementById("subName").value.trim();
     const sport = document.getElementById("subSport").value.trim();
     const details = document.getElementById("subDetails").value.trim();
     const contact = document.getElementById("subContact").value.trim();
-    if (!name || !details) return alert("Please fill in required fields.");
+    const email = document.getElementById("subEmail").value.trim() || currentUser.email || "";
+
+    if (!name || !details || !email) {
+      return alert(
+        currentLang === "kn"
+          ? "ದಯವಿಟ್ಟು ಹೆಸರು, ವಿವರಗಳು ಮತ್ತು ಇಮೇಲ್ ಐಡಿ ಭರ್ತಿ ಮಾಡಿ."
+          : "Please fill in the athlete name, details, and email ID."
+      );
+    }
 
     await db.collection("submissions").add({
-      name, sport, details,
-      contact: contact || (currentUser ? currentUser.email : ""),
-      submittedByUid: currentUser ? currentUser.uid : null,
-      createdAt: Date.now()
+      name,
+      sport,
+      details,
+      contact,
+      email,
+      submittedByUid: currentUser.uid,
+      status: "open",
+      adminNote: "",
+      createdAt: Date.now(),
+      updatedAt: Date.now()
     });
-    alert(currentLang === "kn"
-      ? "ಧನ್ಯವಾದಗಳು! ನಿಮ್ಮ ಮಾಹಿತಿಯನ್ನು ಸಂಪಾದಕೀಯ ಪರಿಶೀಲನೆಗೆ ಕಳುಹಿಸಲಾಗಿದೆ."
-      : "Thank you! Your submission has been sent for editorial review.");
+
+    document.getElementById("subName").value = "";
+    document.getElementById("subSport").value = "";
+    document.getElementById("subDetails").value = "";
+    document.getElementById("subContact").value = "";
+
+    alert(
+      currentLang === "kn"
+        ? "ಧನ್ಯವಾದಗಳು! ನಿಮ್ಮ ಮಾಹಿತಿಯನ್ನು ಸಂಪಾದಕೀಯ ಪರಿಶೀಲನೆಗೆ ಕಳುಹಿಸಲಾಗಿದೆ. 'ನನ್ನ ಸಲ್ಲಿಕೆಗಳು' ವಿಭಾಗದಲ್ಲಿ ನೀವು ಸ್ಥಿತಿಯನ್ನು ಟ್ರ್ಯಾಕ್ ಮಾಡಬಹುದು."
+        : "Thank you! Your submission has been sent for review. You can track its status under 'My Submissions'."
+    );
     closeModal("submitModal");
   }
 
@@ -4526,22 +4628,110 @@
 
   async function openSubmissionsModal() {
     openModal("submissionsModal");
-    const snap = await db.collection("submissions").get();
     const container = document.getElementById("submissionsList");
-    if (snap.empty) { container.innerHTML = "<p>No pending submissions.</p>"; return; }
+    container.innerHTML = "Loading...";
+    const snap = await db.collection("submissions").get();
+    if (snap.empty) {
+      container.innerHTML = "<p>No pending submissions.</p>";
+      return;
+    }
+
+    const docs = snap.docs
+      .map(doc => ({ id: doc.id, ...doc.data() }))
+      .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
     container.innerHTML = "";
-    snap.forEach(doc => {
-      const d = doc.data();
+    docs.forEach(d => {
+      const status = d.status || "open";
       const div = document.createElement("div");
-      div.style.cssText = "border:1px solid var(--border); border-radius:6px; padding:10px; margin-bottom:10px; background:var(--surface-alt);";
+      div.style.cssText = "border:1px solid var(--border); border-radius:8px; padding:12px; margin-bottom:12px; background:var(--surface-alt);";
       div.innerHTML = `
-        <strong>${escapeHtml(d.name)}</strong> (${escapeHtml(d.sport || "")})<br/>
-        <p style="margin:6px 0; font-size:0.88rem;">${escapeHtml(d.details)}</p>
-        <small>Contact: ${escapeHtml(d.contact || "N/A")}</small><br/>
-        <button class="danger" style="margin-top:6px;" onclick="deleteSubmission('${doc.id}')">Dismiss / Remove</button>
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
+          <strong>${escapeHtml(d.name)} <span style="font-weight:400; color:var(--muted);">(${escapeHtml(d.sport || "N/A")})</span></strong>
+          ${getStatusBadgeHtml(status)}
+        </div>
+        <p style="margin:6px 0; font-size:0.88rem; white-space:pre-wrap;">${escapeHtml(d.details)}</p>
+        <div style="font-size:0.8rem; color:var(--muted); margin-bottom:8px;">
+          <strong>Email:</strong> ${escapeHtml(d.email || "N/A")} &nbsp;|&nbsp;
+          <strong>Contact:</strong> ${escapeHtml(d.contact || "N/A")}
+        </div>
+        <div class="form-row-2" style="margin-bottom:8px;">
+          <div>
+            <label style="font-size:0.76rem; font-weight:600; display:block; margin-bottom:3px;">Review Status</label>
+            <select id="subStatus-${d.id}">
+              <option value="open" ${status === "open" ? "selected" : ""}>Open</option>
+              <option value="pending" ${status === "pending" ? "selected" : ""}>Pending</option>
+              <option value="more_details" ${status === "more_details" ? "selected" : ""}>Require More Details</option>
+              <option value="successful" ${status === "successful" ? "selected" : ""}>Successful</option>
+            </select>
+          </div>
+          <div>
+            <label style="font-size:0.76rem; font-weight:600; display:block; margin-bottom:3px;">Note to Visitor (optional)</label>
+            <input type="text" id="subNote-${d.id}" value="${escapeHtml(d.adminNote || "")}" placeholder="e.g., Please share birth year / photo" />
+          </div>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="primary" onclick="updateSubmissionStatus('${d.id}')">Save Review</button>
+          <button class="danger" onclick="deleteSubmission('${d.id}')">Dismiss / Remove</button>
+        </div>
       `;
       container.appendChild(div);
     });
+  }
+
+  async function updateSubmissionStatus(id) {
+    if (!isAdmin) return alert("Admin privileges required.");
+    const status = document.getElementById(`subStatus-${id}`).value;
+    const adminNote = document.getElementById(`subNote-${id}`).value.trim();
+    try {
+      await db.collection("submissions").doc(id).update({
+        status,
+        adminNote,
+        updatedAt: Date.now()
+      });
+      showToast("Review status updated!");
+      openSubmissionsModal();
+    } catch (err) {
+      alert("Failed to update status: " + err.message);
+    }
+  }
+
+  async function openMySubmissionsModal() {
+    if (!currentUser) {
+      openModal("readerModal");
+      return;
+    }
+    openModal("mySubmissionsModal");
+    const container = document.getElementById("mySubmissionsList");
+    container.innerHTML = "Loading...";
+    try {
+      const snap = await db.collection("submissions")
+        .where("submittedByUid", "==", currentUser.uid)
+        .get();
+
+      if (snap.empty) {
+        container.innerHTML = `<p style="color:var(--muted);">${currentLang === "kn" ? "ನೀವು ಇನ್ನೂ ಯಾವುದೇ ಲೇಖನಗಳನ್ನು ಸಲ್ಲಿಸಿಲ್ಲ." : "You haven't submitted any athlete articles yet."}</p>`;
+        return;
+      }
+
+      const docs = snap.docs
+        .map(doc => ({ id: doc.id, ...doc.data() }))
+        .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+      container.innerHTML = docs.map(d => `
+        <div style="border:1px solid var(--border); border-radius:8px; padding:12px; margin-bottom:10px; background:var(--surface-alt);">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
+            <strong>${escapeHtml(d.name)}</strong>
+            ${getStatusBadgeHtml(d.status || "open")}
+          </div>
+          <div style="font-size:0.82rem; color:var(--muted); margin-bottom:4px;">${escapeHtml(d.sport || "")}</div>
+          <p style="margin:6px 0; font-size:0.86rem;">${escapeHtml(d.details)}</p>
+          ${d.adminNote ? `<div style="margin-top:8px; padding:8px 10px; border-radius:6px; background:var(--gold-bg); border:1px solid var(--gold-border); font-size:0.82rem;"><strong>${currentLang === "kn" ? "ಸಂಪಾದಕರ ಟಿಪ್ಪಣಿ:" : "Editorial Note:"}</strong> ${escapeHtml(d.adminNote)}</div>` : ""}
+        </div>
+      `).join("");
+    } catch (err) {
+      container.innerHTML = `<p style="color:var(--danger);">Could not load submissions: ${escapeHtml(err.message)}</p>`;
+    }
   }
 
   async function deleteSubmission(id) {
